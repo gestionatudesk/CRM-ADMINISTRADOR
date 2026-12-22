@@ -261,7 +261,7 @@ $("logoutBtn").onclick=()=>{accessToken="";sessionStorage.removeItem("gtd_master
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 
 $("paymentCategories").addEventListener("input",e=>{if(e.target.dataset.paymentField)updatePaymentField(e.target)});
-$("paymentCategories").addEventListener("click",e=>{
+$("paymentCategories").addEventListener("click",async e=>{
  const b=e.target.closest("[data-payment-action]");if(!b)return;
  const action=b.dataset.paymentAction,group=b.dataset.group,index=Number(b.dataset.index||0),key=group+"_"+index;
  if(action==="edit"){paymentEditing[key]=true;renderPaymentSettings();return}
