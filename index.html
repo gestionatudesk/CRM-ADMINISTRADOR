@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#2457d6">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Gestionatudesk | Panel administrativo</title>
 <style>
 :root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--primary:#2457d6;--soft:#edf2ff;--good:#087443;--goodbg:#e8f7ef;--warn:#9a6700;--warnbg:#fff5d6;--bad:#b42318;--badbg:#fff0ee;--shadow:0 12px 32px rgba(16,24,40,.08)}
@@ -47,7 +50,7 @@ html[data-theme="dark"] .theme-toggle{background:#344054;color:#f2f4f7}
  <div class="wrap">
   <header class="top">
    <div><div class="brand">Gestiona<span>tu</span>desk</div><div class="muted small">Centro de control de la plataforma</div></div>
-   <div class="topright"><span id="masterLabel" class="small muted"></span><button type="button" class="secondary theme-toggle" data-theme-toggle>◐ Tema: sistema</button><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
+   <div class="topright"><span id="masterLabel" class="small muted"></span><button type="button" class="secondary" id="installAppBtn">Instalar app</button><button type="button" class="secondary theme-toggle" data-theme-toggle>◐ Tema: sistema</button><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
   </header>
   <div class="layout">
    <nav class="nav" aria-label="Navegación">
@@ -358,6 +361,18 @@ $("supportDetail").addEventListener("submit",async e=>{
 $("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
 $("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
 window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;closeModal()});
+
+let deferredInstallPrompt=null;
+const installButton=$("installAppBtn");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;installButton.classList.remove("hidden")});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;installButton.textContent="App instalada";installButton.disabled=true});
+installButton.addEventListener("click",async()=>{
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice?.outcome==="accepted")installButton.textContent="Instalando…";deferredInstallPrompt=null;return}
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ alert(isIOS?"Para instalar: abre el menú Compartir de Safari y selecciona ‘Añadir a pantalla de inicio’.":"Si tu navegador ofrece la opción, abre su menú y selecciona ‘Instalar Gestiona Tu Desk’ o ‘Instalar aplicación’. En Chrome también puede aparecer el icono de instalación en la barra de direcciones.");
+});
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
 setInterval(()=>{if(accessToken&&!$("view-support").classList.contains("hidden"))loadSupport()},30000);
 if(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
 })();
