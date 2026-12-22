@@ -226,7 +226,7 @@ async function savePaymentSettings(){
  $("savePaymentSettings").disabled=true;
  try{
   const d=paymentDraft,a=d.accounts||{};
-  const firstTransfer=(a.transfer||[])[0],firstMobile=(a.mobile||[])[0];if(firstTransfer){d.mercantil_titular=firstTransfer.holder||"";d.mercantil_doc=firstTransfer.doc||"";d.mercantil_cuenta=firstTransfer.account||""}if(firstMobile){d.mercantil_phone=firstMobile.phone||""}
+  const transferList=a.transfer||[],mobileList=a.mobile||[];[["mercantil",transferList[0]],["bnc",transferList[1]]].forEach(([key,x])=>{if(x){d[key+"_titular"]=x.holder||"";d[key+"_doc"]=x.doc||"";d[key+"_cuenta"]=x.account||""}});[["mercantil",mobileList[0]],["bnc",mobileList[1]]].forEach(([key,x])=>{if(x)d[key+"_phone"]=x.phone||""})
   d.zelle_name=a.zelle?.holder||"";d.zelle_email=a.zelle?.email||"";d.zelle_phone=a.zelle?.phone||"";
   d.binance_name=a.binance?.holder||"";d.binance_id=a.binance?.user||"";d.binance_currency=a.binance?.currency||"USDT";
   await api("master-payment-settings-update",{public_details:d,is_enabled:$("paymentsEnabled").checked});
