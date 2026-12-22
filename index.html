@@ -226,7 +226,7 @@ async function savePaymentSettings(){
  $("savePaymentSettings").disabled=true;
  try{
   const d=paymentDraft,a=d.accounts||{};
-  ["transfer","mobile"].forEach(type=>{const first=(a[type]||[])[0];if(first){const key=type==="transfer"?"mercantil":"mercantil";if(type==="transfer"){d.mercantil_titular=first.holder||"";d.mercantil_doc=first.doc||"";d.mercantil_cuenta=first.account||""}else{d.mercantil_titular=first.holder||d.mercantil_titular||"";d.mercantil_doc=first.doc||d.mercantil_doc||"";d.mercantil_phone=first.phone||""}}});
+  const firstTransfer=(a.transfer||[])[0],firstMobile=(a.mobile||[])[0];if(firstTransfer){d.mercantil_titular=firstTransfer.holder||"";d.mercantil_doc=firstTransfer.doc||"";d.mercantil_cuenta=firstTransfer.account||""}if(firstMobile){d.mercantil_phone=firstMobile.phone||""}
   d.zelle_name=a.zelle?.holder||"";d.zelle_email=a.zelle?.email||"";d.zelle_phone=a.zelle?.phone||"";
   d.binance_name=a.binance?.holder||"";d.binance_id=a.binance?.user||"";d.binance_currency=a.binance?.currency||"USDT";
   await api("master-payment-settings-update",{public_details:d,is_enabled:$("paymentsEnabled").checked});
