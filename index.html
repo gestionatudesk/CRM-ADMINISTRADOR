@@ -357,7 +357,8 @@ $("supportDetail").addEventListener("submit",async e=>{
 $("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
 $("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
 window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;closeModal()});
-setInterval(()=>{if(accessToken&&!$("view-support").classList.contains("hidden"))loadSupport()},30000);\nif(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
+setInterval(()=>{if(accessToken&&!$("view-support").classList.contains("hidden"))loadSupport()},30000);
+if(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
 })();
 </script>
 </body>
