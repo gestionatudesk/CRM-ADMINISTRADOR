@@ -55,6 +55,7 @@ html[data-theme="dark"] .theme-toggle{background:#344054;color:#f2f4f7}
     <button data-view="pending">◷ Pagos por validar</button>
     <button data-view="clients">▤ Clientes y membresías</button>
     <button data-view="payments">◇ Métodos de pago</button>
+    <button data-view="support">▣ Soporte técnico</button>
     <button data-view="audit">☷ Historial de acciones</button>
    </nav>
    <main class="content">
@@ -82,6 +83,12 @@ html[data-theme="dark"] .theme-toggle{background:#344054;color:#f2f4f7}
     <section id="view-payments" class="hidden">
      <div class="heading"><h1>Métodos de pago</h1><button class="secondary" id="reloadPaymentSettings">Recargar</button></div>
      <div class="panel"><p class="muted">Administra los datos que verán los clientes al seleccionar cómo pagar. Abre cada apartado para consultar, editar o agregar métodos.</p><div id="paymentCategories" class="payment-categories"><div class="empty">Cargando métodos de pago…</div></div><div class="payment-footer"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paymentsEnabled" checked> Mostrar métodos de pago a los clientes</label><button id="savePaymentSettings">Guardar todos los métodos de pago</button></div></div>
+    </section>
+    <section id="view-support" class="hidden">
+     <div class="heading"><h1>Soporte técnico</h1><button class="secondary" id="refreshSupport">Actualizar tickets</button></div>
+     <div class="toolbar"><label for="supportStatusFilter">Estado:</label><select id="supportStatusFilter" style="border:1px solid var(--line);border-radius:9px;padding:10px"><option value="all">Todos</option><option value="open">Recibido</option><option value="attended">Atendido</option><option value="closed">Ticket cerrado</option></select></div>
+     <div class="panel" id="supportTable"><div class="empty">Cargando tickets…</div></div>
+     <div class="panel hidden" id="supportDetail" style="margin-top:16px"></div>
     </section>
     <section id="view-audit" class="hidden">
      <div class="heading"><h1>Historial de acciones</h1><button class="secondary" id="refreshAudit">Actualizar</button></div>
@@ -138,8 +145,8 @@ function showApp(){ $("loginScreen").classList.add("hidden");$("appScreen").clas
 function showLogin(){ $("appScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden"); }
 function setView(view){
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- ["overview","pending","clients","payments","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
- if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="audit")loadAudit();
+ ["overview","pending","clients","payments","support","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+ if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="support")loadSupport();if(view==="audit")loadAudit();
 }
 function pill(status){
  const map={active:["Activa","good"],expired:["Vencida","bad"],suspended:["Suspendida","warn"],blocked:["Bloqueada","bad"],pending:["Pendiente","warn"]};
@@ -279,7 +286,32 @@ function updatePaymentField(t){
  else if(group==="extra"){paymentDraft.extra[i][key]=t.value}
  else{a[group][key]=t.value}
 }
-async function loadAudit(){
+
+let supportCache=[],supportSelected=null;
+function supportStatus(status){return status==="closed"?"Ticket cerrado":status==="attended"?"Atendido":"Recibido"}
+async function loadSupport(){
+ $("supportTable").innerHTML='<div class="empty">Cargando tickets…</div>';
+ try{
+  const d=await api("master-support-list",{status:$("supportStatusFilter").value==="all"?"":$("supportStatusFilter").value});
+  supportCache=d.tickets||[];
+  if(!supportCache.length){$("supportTable").innerHTML='<div class="empty">No hay tickets para este filtro.</div>';return}
+  $("supportTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>Repositorio</th><th>Asunto</th><th>Solicitante</th><th>Estado</th><th></th></tr></thead><tbody>'+supportCache.map(t=>'<tr><td>'+date(t.created_at)+'</td><td><strong>'+esc(t.business?.legal_name||"Empresa")+'</strong><div class="muted small">'+esc(t.business?.trade_name||"")+'</div></td><td>'+esc(t.repository_name||"—")+'</td><td>'+esc(t.subject)+'</td><td>'+esc(t.requester_name)+'<div class="muted small">'+esc(t.requester_email)+'</div></td><td>'+pill(t.status)+'</td><td><button data-support-ticket="'+esc(t.id)+'">Abrir ticket</button></td></tr>').join("")+'</tbody></table></div>';
+  if(supportSelected&&!supportCache.some(t=>t.id===supportSelected.id)){supportSelected=null;$("supportDetail").classList.add("hidden")}
+ }catch(e){$("supportTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+async function openSupportTicket(id){
+ $("supportDetail").classList.remove("hidden");$("supportDetail").innerHTML='<div class="empty">Cargando detalle del ticket…</div>';
+ try{
+  const d=await api("master-support-ticket",{ticket_id:id});supportSelected=d.ticket;
+  const t=d.ticket,messages=d.messages||[];
+  $("supportDetail").innerHTML='<div class="heading"><div><h2 style="margin:0">'+esc(t.subject)+'</h2><p class="muted small">'+esc(t.id)+' · '+date(t.created_at)+'</p></div><button class="secondary" id="closeSupportDetail">Cerrar detalle</button></div>'+
+   '<div class="detailgrid"><div class="detail"><small>Empresa</small><strong>'+esc(t.business?.legal_name||"—")+'</strong></div><div class="detail"><small>Repositorio</small><strong>'+esc(t.repository_name||"—")+'</strong></div><div class="detail"><small>Solicitante</small><strong>'+esc(t.requester_name)+'</strong></div><div class="detail"><small>Correo</small><strong>'+esc(t.requester_email)+'</strong></div><div class="detail"><small>Usuario</small><strong>'+esc(t.requester_username)+'</strong></div><div class="detail"><small>Estado actual</small><strong>'+supportStatus(t.status)+'</strong></div></div>'+
+   '<div class="notice" style="margin-top:14px"><strong>Descripción inicial</strong><p>'+esc(t.context)+'</p></div><h3>Conversación del ticket</h3>'+
+   (messages.map(m=>'<div class="notice"><strong>'+esc(m.sender_type==="master"?"Soporte · "+m.sender_name:m.sender_name)+'</strong><p>'+esc(m.message)+'</p><small class="muted">'+date(m.created_at)+'</small></div>').join("")||'<p class="muted">No hay mensajes adicionales.</p>')+
+   '<form id="supportUpdateForm"><div class="field"><label for="supportReply">Responder al cliente</label><textarea id="supportReply" name="message" rows="4" maxlength="4000" placeholder="Escribe la respuesta que verá el cliente en su CRM"></textarea></div><div class="field"><label for="supportNewStatus">Estado del ticket</label><select id="supportNewStatus" name="status"><option value="open" '+(t.status==="open"?"selected":"")+'>Recibido</option><option value="attended" '+(t.status==="attended"?"selected":"")+'>Atendido</option><option value="closed" '+(t.status==="closed"?"selected":"")+'>Ticket cerrado</option></select></div><button type="submit">Guardar respuesta y estado</button></form>';
+ }catch(e){$("supportDetail").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+\nasync function loadAudit(){
  $("auditTable").innerHTML='<div class="empty">Cargando historial…</div>';
  try{const d=await api("master-audit");const events=d.events||[];if(!events.length){$("auditTable").innerHTML='<div class="empty">Todavía no hay acciones registradas.</div>';return}
  $("auditTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Empresa</th><th>Repositorio</th><th>Detalles</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+date(e.created_at)+'</td><td>'+esc(e.action)+'</td><td>'+esc(clientsCache.find(c=>c.id===e.business_id)?.legal_name||e.business_id||"—")+'</td><td>'+esc(e.installation_id||"—")+'</td><td>'+esc(JSON.stringify(e.details||{}))+'</td></tr>').join("")+'</tbody></table></div>'}
@@ -307,6 +339,19 @@ $("paymentCategories").addEventListener("click",async e=>{
  if(action==="save-edit"){paymentEditing[key]=false;await savePaymentSettings();return}
  if(action==="add-bank"){const list=paymentDraft.accounts[group];list.push({name:"Nuevo banco",holder:"",doc:"",account:"",phone:""});paymentEditing[group+"_"+(list.length-1)]=true;renderPaymentSettings();await savePaymentSettings();return}
  if(action==="add-extra"){paymentDraft.extra=paymentDraft.extra||[];paymentDraft.extra.push({id:"m"+Date.now(),name:"Nuevo método",details:"",currency:"USD"});paymentEditing["extra_"+(paymentDraft.extra.length-1)]=true;renderPaymentSettings();await savePaymentSettings()}
+});
+
+$("refreshSupport").onclick=loadSupport;
+$("supportStatusFilter").onchange=loadSupport;
+$("supportTable").addEventListener("click",e=>{const b=e.target.closest("[data-support-ticket]");if(b)openSupportTicket(b.dataset.supportTicket)});
+$("supportDetail").addEventListener("click",e=>{if(e.target.id==="closeSupportDetail"){$("supportDetail").classList.add("hidden");supportSelected=null}});
+$("supportDetail").addEventListener("submit",async e=>{
+ if(e.target.id!=="supportUpdateForm")return;e.preventDefault();if(!supportSelected)return;
+ const message=e.target.elements.message.value.trim(),status=e.target.elements.status.value;
+ if(!message&&!status){toast("Escribe una respuesta o selecciona un estado.");return}
+ const b=e.target.querySelector('button[type="submit"]');b.disabled=true;
+ try{await api("master-support-update",{ticket_id:supportSelected.id,message,status});toast("Ticket actualizado.");await loadSupport();await openSupportTicket(supportSelected.id)}
+ catch(err){toast(err.message)}finally{b.disabled=false}
 });
 $("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
 $("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
