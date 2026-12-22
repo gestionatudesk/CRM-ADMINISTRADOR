@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Gestionatudesk | Panel administrativo</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--primary:#2457d6;--soft:#edf2ff;--good:#087443;--goodbg:#e8f7ef;--warn:#9a6700;--warnbg:#fff5d6;--bad:#b42318;--badbg:#fff0ee;--shadow:0 12px 32px rgba(16,24,40,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:650;background:var(--primary);color:#fff}button.secondary{background:#eef1f6;color:#253044}button.danger{background:var(--bad)}button.success{background:var(--good)}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.wrap{max-width:1400px;margin:auto;padding:24px}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:var(--shadow)}.brand{font-weight:800;letter-spacing:-.4px;font-size:20px}.brand span{color:var(--primary)}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:650}.field input,.field textarea,.field select{width:100%;border:1px solid #d5dbe5;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}.field textarea{min-height:230px;font-family:ui-monospace,monospace;font-size:12px}.login button{width:100%;margin-top:10px}.error{color:var(--bad);font-size:13px;margin-top:10px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.topright{display:flex;align-items:center;gap:10px}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px}.nav{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;height:max-content;position:sticky;top:16px}.nav button{width:100%;text-align:left;background:transparent;color:#344054;margin:2px 0}.nav button.active{background:var(--soft);color:var(--primary)}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.heading h1{font-size:23px;margin:0;letter-spacing:-.5px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}.metric-label{color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:780;letter-spacing:-.8px;margin-top:6px}.panel h2{font-size:16px;margin:0 0 14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{min-width:200px;border:1px solid var(--line);border-radius:9px;padding:10px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#667085;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td{font-size:13px}tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#eef1f6;color:#475467}.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.rowactions{display:flex;gap:6px;flex-wrap:wrap}.rowactions button{padding:7px 10px;font-size:12px}.empty{padding:30px;text-align:center;color:var(--muted)}.modalback{position:fixed;inset:0;background:rgba(16,24,40,.52);display:grid;place-items:center;padding:16px;z-index:20}.modal{background:#fff;border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}.modalhead{position:sticky;top:0;background:#fff;padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modalbody{padding:20px}.modalfoot{padding:15px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.x{background:#eef1f6;color:#344054;padding:7px 10px}.detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail{padding:11px;border:1px solid var(--line);border-radius:10px}.detail small{display:block;color:var(--muted);margin-bottom:3px}.detail strong{overflow-wrap:anywhere}.notice{padding:12px;border-radius:10px;background:#f3f6fb;color:#475467;margin:12px 0}.tabs{display:none}.toast{position:fixed;bottom:20px;right:20px;background:#172033;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:50;max-width:min(420px,90vw)}.client-actions{display:flex;gap:7px;flex-wrap:wrap}.footer{margin-top:24px;color:#98a2b3;font-size:11px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;width:auto}.wrap{padding:15px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.metric{font-size:22px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.heading h1{font-size:20px}.detailgrid{grid-template-columns:1fr}.wrap{padding:12px}.modalback{padding:7px}.modal{max-height:94vh}}
+</style>
+</head>
+<body>
+<section id="loginScreen" class="login-wrap">
+ <form id="loginForm" class="login">
+  <div class="brand">Gestiona<span>tu</span>desk</div>
+  <h1 style="font-size:24px;margin:24px 0 4px">Panel administrativo</h1>
+  <p class="muted" style="margin:0 0 20px">Acceso exclusivo del usuario maestro.</p>
+  <div class="field"><label for="username">Usuario</label><input id="username" autocomplete="username" required></div>
+  <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button id="loginBtn" type="submit">Iniciar sesión</button>
+  <div id="loginError" class="error"></div>
+ </form>
+</section>
+<section id="appScreen" class="hidden">
+ <div class="wrap">
+  <header class="top">
+   <div><div class="brand">Gestiona<span>tu</span>desk</div><div class="muted small">Centro de control de la plataforma</div></div>
+   <div class="topright"><span id="masterLabel" class="small muted"></span><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
+  </header>
+  <div class="layout">
+   <nav class="nav" aria-label="Navegación">
+    <button class="active" data-view="overview">▦ Resumen</button>
+    <button data-view="pending">◷ Pagos por validar</button>
+    <button data-view="clients">▤ Clientes y membresías</button>
+    <button data-view="payments">◇ Métodos de pago</button>
+    <button data-view="audit">☷ Historial de acciones</button>
+   </nav>
+   <main class="content">
+    <section id="view-overview">
+     <div class="heading"><h1>Resumen de la plataforma</h1><button class="secondary" id="refreshOverview">Actualizar</button></div>
+     <div class="cards">
+      <div class="card"><div class="metric-label">Solicitudes por validar</div><div class="metric" id="mPending">—</div></div>
+      <div class="card"><div class="metric-label">Empresas registradas</div><div class="metric" id="mClients">—</div></div>
+      <div class="card"><div class="metric-label">Ingresos por membresías</div><div class="metric" id="mRenewals">—</div></div>
+      <div class="card"><div class="metric-label">Pagos iniciales validados</div><div class="metric" id="mInitial">—</div></div>
+      <div class="card"><div class="metric-label">Total validado</div><div class="metric" id="mTotal">—</div></div>
+     </div>
+     <div class="panel"><h2>Control financiero</h2><p class="muted">Los ingresos se calculan únicamente con pagos aprobados. Los pagos reportados que todavía no han sido validados no se suman al total recibido.</p><div id="overviewMessage" class="small muted"></div></div>
+    </section>
+    <section id="view-pending" class="hidden">
+     <div class="heading"><h1>Pagos por validar</h1><button class="secondary" id="refreshPending">Actualizar lista</button></div>
+     <div class="notice">Las solicitudes iniciales se muestran desde la más antigua hasta la más reciente. Al validar, se activa la membresía inicial de 60 días.</div>
+     <div id="pendingTable" class="panel"><div class="empty">Cargando solicitudes…</div></div>
+    </section>
+    <section id="view-clients" class="hidden">
+     <div class="heading"><h1>Clientes y membresías</h1><button class="secondary" id="refreshClients">Actualizar lista</button></div>
+     <div class="toolbar"><input id="clientSearch" placeholder="Buscar empresa o repositorio…"><select id="clientFilter" style="border:1px solid var(--line);border-radius:9px;padding:10px"><option value="all">Todos los estados</option><option value="active">Activos</option><option value="expired">Vencidos</option><option value="suspended">Suspendidos</option><option value="blocked">Bloqueados</option><option value="pending">Pendientes</option></select></div>
+     <div id="clientsTable" class="panel"><div class="empty">Cargando clientes…</div></div>
+    </section>
+    <section id="view-payments" class="hidden">
+     <div class="heading"><h1>Métodos de pago</h1><button class="secondary" id="reloadPaymentSettings">Recargar</button></div>
+     <div class="panel"><p class="muted">Estos datos se guardan en Supabase y se comparten con las instalaciones de los clientes que consulten los métodos de pago.</p><div class="field"><label for="paymentJson">Configuración pública de métodos de pago (JSON)</label><textarea id="paymentJson" spellcheck="false"></textarea></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paymentsEnabled" checked> Mostrar métodos de pago a los clientes</label><div style="margin-top:15px"><button id="savePaymentSettings">Guardar métodos de pago</button></div></div>
+    </section>
+    <section id="view-audit" class="hidden">
+     <div class="heading"><h1>Historial de acciones</h1><button class="secondary" id="refreshAudit">Actualizar</button></div>
+     <div class="panel" id="auditTable"><div class="empty">Cargando historial…</div></div>
+    </section>
+   </main>
+  </div>
+  <div class="footer">Gestionatudesk · Panel de administración central · Entorno de pruebas</div>
+ </div>
+</section>
+<div id="modalRoot"></div><div id="toast" class="toast hidden" role="status"></div>
+<script>
+(function(){
+"use strict";
+const SUPABASE_URL="https://frlzfaatusvvqqqdgokt.supabase.co";
+const SUPABASE_KEY="sb_publishable_ntnFuUODHOACgDcAb4q_Qw_Nw_wQFES";
+const GATEWAY=SUPABASE_URL+"/functions/v1/crm-gateway";
+let accessToken=sessionStorage.getItem("gtd_master_token")||"";
+let currentUser=null,clientsCache=[],pendingCache=[];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("es-VE",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(n||0));
+const date=v=>v?new Date(v).toLocaleString("es-VE",{dateStyle:"medium",timeStyle:"short"}):"—";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3600)}
+async function api(action,data={},auth=true){
+ const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
+ if(auth&&accessToken)headers.Authorization="Bearer "+accessToken;
+ const res=await fetch(GATEWAY,{method:"POST",headers,body:JSON.stringify({action,...data})});
+ const result=await res.json().catch(()=>({error:"Respuesta inválida del servidor"}));
+ if(!res.ok)throw new Error(result.error||"No se pudo completar la operación");
+ return result;
+}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appScreen").classList.remove("hidden"); }
+function showLogin(){ $("appScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden"); }
+function setView(view){
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ ["overview","pending","clients","payments","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+ if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="audit")loadAudit();
+}
+function pill(status){
+ const map={active:["Activa","good"],expired:["Vencida","bad"],suspended:["Suspendida","warn"],blocked:["Bloqueada","bad"],pending:["Pendiente","warn"]};
+ const x=map[status]||[status||"Sin membresía",""];
+ return '<span class="pill '+x[1]+'">'+x[0]+"</span>";
+}
+async function loadOverview(){
+ try{const d=await api("master-dashboard");$("mPending").textContent=d.pendingRequests??0;$("mClients").textContent=d.totalClients??0;$("mRenewals").textContent=money(d.membershipRevenue);$("mInitial").textContent=money(d.initialPaymentRevenue);$("mTotal").textContent=money(d.validatedRevenue);$("overviewMessage").textContent="Solicitudes iniciales pendientes: "+(d.pendingInitialPayments??0)+" · Renovaciones pendientes: "+(d.pendingRenewalPayments??0);}
+ catch(e){$("overviewMessage").textContent=e.message}
+}
+async function loadPending(){
+ $("pendingTable").innerHTML='<div class="empty">Cargando solicitudes…</div>';
+ try{
+  const d=await api("master-pending");pendingCache=d.requests||[];
+  if(!pendingCache.length){$("pendingTable").innerHTML='<div class="empty">No hay pagos iniciales pendientes de validación.</div>';return}
+  let rows=pendingCache.map(r=>'<tr><td>'+date(r.payment_submitted_at||r.created_at)+'</td><td><strong>'+esc(r.business?.legal_name||"Empresa sin razón social")+'</strong><div class="muted small">'+esc(r.business?.trade_name||"")+'</div></td><td>'+esc(r.repository_name||"—")+'</td><td>'+money(r.initial_amount)+'</td><td>'+esc(r.payment_method||"—")+'</td><td>'+esc(r.payment_reference||"—")+'</td><td><button data-payment="'+esc(r.id)+'">Ver pago</button></td></tr>').join("");
+  $("pendingTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha de reporte</th><th>Empresa</th><th>Repositorio</th><th>Monto</th><th>Método</th><th>Referencia</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  $("pendingTable").querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>openPayment(b.dataset.payment)));
+ }catch(e){$("pendingTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function openPayment(id){
+ const r=pendingCache.find(x=>x.id===id);if(!r)return;
+ $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="modalhead"><div><strong>Detalle del pago reportado</strong><div class="small muted">Solicitud '+esc(r.id)+'</div></div><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="detailgrid">'+[
+ ["Razón social",r.business?.legal_name],["Nombre comercial",r.business?.trade_name],["RIF",r.business?.rif],["Repositorio",r.repository_name],["Correo",r.business?.email],["Teléfono",r.business?.phone],["Monto",money(r.initial_amount)],["Moneda",r.currency],["Método de pago",r.payment_method],["Referencia",r.payment_reference],["Fecha reportada",date(r.payment_submitted_at)],["Dirección",r.business?.address]
+ ].map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]||"—")+'</strong></div>').join("")+'</div><div class="field"><label for="rejectReason">Motivo del rechazo (si corresponde)</label><textarea id="rejectReason" style="min-height:85px" placeholder="Indica qué debe corregir el cliente…"></textarea></div><div class="notice">Al validar este pago se habilitará la membresía inicial por 60 días, contados desde el momento de la aprobación.</div></div><div class="modalfoot"><button class="secondary" id="backPending">Volver</button><button class="danger" id="rejectPayment">Rechazar pago</button><button class="success" id="approvePayment">Validar pago</button></div></div></div>';
+ $("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal()});
+ $("closeModal").onclick=closeModal;$("backPending").onclick=closeModal;
+ $("rejectPayment").onclick=()=>reviewPayment(r,false);
+ $("approvePayment").onclick=()=>reviewPayment(r,true);
+}
+function closeModal(){$("modalRoot").innerHTML=""}
+async function reviewPayment(r,approve){
+ let reason=$("rejectReason")?.value.trim()||"";
+ if(!approve&&!reason){toast("Indica el motivo del rechazo.");return}
+ const button=approve?$("approvePayment"):$("rejectPayment");button.disabled=true;
+ try{await api("review-payment",{request_id:r.id,approve,reason,installation_id:"MASTER-CONSOLE"});closeModal();toast(approve?"Pago validado. Membresía inicial activada.":"Pago rechazado.");await loadPending();await loadOverview();await loadClients();}
+ catch(e){button.disabled=false;toast(e.message)}
+}
+async function loadClients(){
+ $("clientsTable").innerHTML='<div class="empty">Cargando clientes…</div>';
+ try{const d=await api("master-clients");clientsCache=d.clients||[];renderClients()}
+ catch(e){$("clientsTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function renderClients(){
+ const term=$("clientSearch").value.trim().toLowerCase(),filter=$("clientFilter").value;
+ const list=clientsCache.filter(c=>{
+  const hay=[c.legal_name,c.trade_name,c.rif,c.repository_name,c.email].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(filter==="all"||c.membership_status===filter);
+ });
+ if(!list.length){$("clientsTable").innerHTML='<div class="empty">No hay clientes que coincidan con la búsqueda.</div>';return}
+ const rows=list.map(c=>'<tr><td><strong>'+esc(c.legal_name)+'</strong><div class="small muted">'+esc(c.rif)+'</div></td><td>'+esc(c.repository_name)+'</td><td>'+pill(c.membership_status)+'</td><td>'+date(c.membership?.expires_at)+'</td><td>'+((c.membership_status==="active")?c.days_remaining+" días": "—")+'</td><td><div class="rowactions"><button class="secondary" data-details="'+c.id+'">Ver</button><button class="secondary" data-records="'+c.id+'">Registros</button><button class="secondary" data-actions="'+c.id+'">Acciones ▾</button></div></td></tr>').join("");
+ $("clientsTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Empresa</th><th>Repositorio</th><th>Estado</th><th>Vencimiento</th><th>Restante</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ $("clientsTable").querySelectorAll("[data-details]").forEach(b=>b.onclick=()=>clientDetails(b.dataset.details));
+ $("clientsTable").querySelectorAll("[data-records]").forEach(b=>b.onclick=()=>viewRecords(b.dataset.records));
+ $("clientsTable").querySelectorAll("[data-actions]").forEach(b=>b.onclick=()=>clientActions(b.dataset.actions));
+}
+function clientDetails(id){
+ const c=clientsCache.find(x=>x.id===id);if(!c)return;
+ $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><strong>Información del cliente</strong><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="detailgrid">'+[
+ ["Razón social",c.legal_name],["Nombre comercial",c.trade_name],["RIF",c.rif],["Repositorio",c.repository_name],["Correo",c.email],["Teléfono",c.phone],["Dirección",c.address],["Estado",c.membership_status],["Inicio de membresía",c.membership?.starts_at?date(c.membership.starts_at):"—"],["Vencimiento",c.membership?.expires_at?date(c.membership.expires_at):"—"],["Días restantes",c.days_remaining],["Creación",date(c.created_at)]
+ ].map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]??"—")+'</strong></div>').join("")+'</div></div><div class="modalfoot"><button class="secondary" id="closeDetails">Cerrar</button></div></div></div>';
+ $("closeModal").onclick=closeModal;$("closeDetails").onclick=closeModal;
+}
+async function viewRecords(id){
+ try{const d=await api("master-client-records",{business_id:id});const c=clientsCache.find(x=>x.id===id);const data=d.records||[];
+  $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><div><strong>Registros operativos</strong><div class="small muted">'+esc(c?.legal_name||"Empresa")+' · Solo lectura</div></div><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="notice">Esta vista es de consulta. El panel maestro no permite modificar estos registros.</div><p>'+data.length+' registros recuperados.</p><button id="exportRecords" class="secondary">Exportar registros (JSON)</button><pre id="recordsPreview" style="white-space:pre-wrap;overflow:auto;max-height:360px;background:#f7f8fa;padding:12px;border-radius:8px;font-size:11px">'+esc(JSON.stringify(data.slice(0,80),null,2))+'</pre></div><div class="modalfoot"><button class="secondary" id="closeRecords">Cerrar</button></div></div></div>';
+  $("closeModal").onclick=closeModal;$("closeRecords").onclick=closeModal;
+  $("exportRecords").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="registros-"+id+".json";a.click();URL.revokeObjectURL(a.href)};
+ }catch(e){toast(e.message)}
+}
+function clientActions(id){
+ const c=clientsCache.find(x=>x.id===id);if(!c)return;
+ const actions=[];
+ if(c.membership_status==="active")actions.push(["suspend_membership","Suspender membresía"]);
+ if(c.membership_status==="suspended")actions.push(["reactivate_membership","Reactivar membresía"]);
+ if(!c.access_blocked)actions.push(["block_access","Bloquear acceso"]);
+ else actions.push(["unblock_access","Desbloquear acceso"]);
+ $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal" style="max-width:480px"><div class="modalhead"><strong>Administrar '+esc(c.legal_name)+'</strong><button class="x" id="closeModal">✕</button></div><div class="modalbody"><p class="muted">Estas acciones quedarán registradas en la auditoría.</p><div class="field"><label for="actionReason">Motivo (opcional)</label><textarea id="actionReason" style="min-height:75px"></textarea></div><div class="client-actions">'+actions.map(a=>'<button class="secondary" data-op="'+a[0]+'">'+a[1]+'</button>').join("")+'</div></div><div class="modalfoot"><button class="secondary" id="closeActions">Cerrar</button></div></div></div>';
+ $("closeModal").onclick=closeModal;$("closeActions").onclick=closeModal;
+ $("modalRoot").querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api("master-client-action",{business_id:id,operation:b.dataset.op,reason:$("actionReason").value});closeModal();toast("Acción aplicada.");await loadClients();await loadAudit()}catch(e){b.disabled=false;toast(e.message)}});
+}
+async function loadPaymentSettings(){
+ try{const d=await api("master-payment-settings-get");$("paymentJson").value=JSON.stringify(d.settings?.public_details||{},null,2);$("paymentsEnabled").checked=d.settings?.is_enabled!==false}
+ catch(e){toast(e.message)}
+}
+async function savePaymentSettings(){
+ let details;try{details=JSON.parse($("paymentJson").value)}catch(e){toast("El JSON tiene un error de formato.");return}
+ $("savePaymentSettings").disabled=true;
+ try{await api("master-payment-settings-update",{public_details:details,is_enabled:$("paymentsEnabled").checked});toast("Métodos de pago actualizados.");}
+ catch(e){toast(e.message)}finally{$("savePaymentSettings").disabled=false}
+}
+async function loadAudit(){
+ $("auditTable").innerHTML='<div class="empty">Cargando historial…</div>';
+ try{const d=await api("master-audit");const events=d.events||[];if(!events.length){$("auditTable").innerHTML='<div class="empty">Todavía no hay acciones registradas.</div>';return}
+ $("auditTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Empresa</th><th>Repositorio</th><th>Detalles</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+date(e.created_at)+'</td><td>'+esc(e.action)+'</td><td>'+esc(clientsCache.find(c=>c.id===e.business_id)?.legal_name||e.business_id||"—")+'</td><td>'+esc(e.installation_id||"—")+'</td><td>'+esc(JSON.stringify(e.details||{}))+'</td></tr>').join("")+'</tbody></table></div>'}
+ catch(e){$("auditTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("loginBtn").disabled=true;$("loginError").textContent="";
+ try{
+  const d=await api("login",{username:$("username").value.trim(),password:$("password").value,installation_id:"MASTER-CONSOLE"},false);
+  accessToken=d.access_token;sessionStorage.setItem("gtd_master_token",accessToken);
+  const ctx=await api("get-context",{},true);
+  if(!ctx.isMaster){accessToken="";sessionStorage.removeItem("gtd_master_token");throw new Error("Esta cuenta no tiene permisos de usuario maestro.");}
+  currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview");
+ }catch(err){$("loginError").textContent=err.message}
+ finally{$("loginBtn").disabled=false}
+});
+$("logoutBtn").onclick=()=>{accessToken="";sessionStorage.removeItem("gtd_master_token");currentUser=null;showLogin()};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
+$("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
+window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;closeModal()});
+if(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
+})();
+</script>
+</body>
+</html>
