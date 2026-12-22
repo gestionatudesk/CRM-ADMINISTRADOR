@@ -311,7 +311,8 @@ async function openSupportTicket(id){
    '<form id="supportUpdateForm"><div class="field"><label for="supportReply">Responder al cliente</label><textarea id="supportReply" name="message" rows="4" maxlength="4000" placeholder="Escribe la respuesta que verá el cliente en su CRM"></textarea></div><div class="field"><label for="supportNewStatus">Estado del ticket</label><select id="supportNewStatus" name="status"><option value="open" '+(t.status==="open"?"selected":"")+'>Recibido</option><option value="attended" '+(t.status==="attended"?"selected":"")+'>Atendido</option><option value="closed" '+(t.status==="closed"?"selected":"")+'>Ticket cerrado</option></select></div><button type="submit">Guardar respuesta y estado</button></form>';
  }catch(e){$("supportDetail").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
-\nasync function loadAudit(){
+
+async function loadAudit(){
  $("auditTable").innerHTML='<div class="empty">Cargando historial…</div>';
  try{const d=await api("master-audit");const events=d.events||[];if(!events.length){$("auditTable").innerHTML='<div class="empty">Todavía no hay acciones registradas.</div>';return}
  $("auditTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Empresa</th><th>Repositorio</th><th>Detalles</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+date(e.created_at)+'</td><td>'+esc(e.action)+'</td><td>'+esc(clientsCache.find(c=>c.id===e.business_id)?.legal_name||e.business_id||"—")+'</td><td>'+esc(e.installation_id||"—")+'</td><td>'+esc(JSON.stringify(e.details||{}))+'</td></tr>').join("")+'</tbody></table></div>'}
