@@ -289,13 +289,14 @@ function updatePaymentField(t){
 
 let supportCache=[],supportSelected=null;
 function supportStatus(status){return status==="closed"?"Ticket cerrado":status==="attended"?"Atendido":"Recibido"}
+function supportPill(status){const m={open:["Recibido","warn"],attended:["Atendido","good"],closed:["Ticket cerrado","bad"]};const x=m[status]||m.open;return '<span class="pill '+x[1]+'">'+x[0]+'</span>'}
 async function loadSupport(){
  $("supportTable").innerHTML='<div class="empty">Cargando tickets…</div>';
  try{
   const d=await api("master-support-list",{status:$("supportStatusFilter").value==="all"?"":$("supportStatusFilter").value});
   supportCache=d.tickets||[];
   if(!supportCache.length){$("supportTable").innerHTML='<div class="empty">No hay tickets para este filtro.</div>';return}
-  $("supportTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>Repositorio</th><th>Asunto</th><th>Solicitante</th><th>Estado</th><th></th></tr></thead><tbody>'+supportCache.map(t=>'<tr><td>'+date(t.created_at)+'</td><td><strong>'+esc(t.business?.legal_name||"Empresa")+'</strong><div class="muted small">'+esc(t.business?.trade_name||"")+'</div></td><td>'+esc(t.repository_name||"—")+'</td><td>'+esc(t.subject)+'</td><td>'+esc(t.requester_name)+'<div class="muted small">'+esc(t.requester_email)+'</div></td><td>'+pill(t.status)+'</td><td><button data-support-ticket="'+esc(t.id)+'">Abrir ticket</button></td></tr>').join("")+'</tbody></table></div>';
+  $("supportTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>Repositorio</th><th>Asunto</th><th>Solicitante</th><th>Estado</th><th></th></tr></thead><tbody>'+supportCache.map(t=>'<tr><td>'+date(t.created_at)+'</td><td><strong>'+esc(t.business?.legal_name||"Empresa")+'</strong><div class="muted small">'+esc(t.business?.trade_name||"")+'</div></td><td>'+esc(t.repository_name||"—")+'</td><td>'+esc(t.subject)+'</td><td>'+esc(t.requester_name)+'<div class="muted small">'+esc(t.requester_email)+'</div></td><td>'+supportPill(t.status)+'</td><td><button data-support-ticket="'+esc(t.id)+'">Abrir ticket</button></td></tr>').join("")+'</tbody></table></div>';
   if(supportSelected&&!supportCache.some(t=>t.id===supportSelected.id)){supportSelected=null;$("supportDetail").classList.add("hidden")}
  }catch(e){$("supportTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
