@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:650;background:var(--primary);color:#fff}button.secondary{background:#eef1f6;color:#253044}button.danger{background:var(--bad)}button.success{background:var(--good)}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.wrap{max-width:1400px;margin:auto;padding:24px}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:var(--shadow)}.brand{font-weight:800;letter-spacing:-.4px;font-size:20px}.brand span{color:var(--primary)}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:650}.field input,.field textarea,.field select{width:100%;border:1px solid #d5dbe5;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}.field textarea{min-height:230px;font-family:ui-monospace,monospace;font-size:12px}.login button{width:100%;margin-top:10px}.error{color:var(--bad);font-size:13px;margin-top:10px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.topright{display:flex;align-items:center;gap:10px}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px}.nav{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;height:max-content;position:sticky;top:16px}.nav button{width:100%;text-align:left;background:transparent;color:#344054;margin:2px 0}.nav button.active{background:var(--soft);color:var(--primary)}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.heading h1{font-size:23px;margin:0;letter-spacing:-.5px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}.metric-label{color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:780;letter-spacing:-.8px;margin-top:6px}.panel h2{font-size:16px;margin:0 0 14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{min-width:200px;border:1px solid var(--line);border-radius:9px;padding:10px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#667085;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td{font-size:13px}tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#eef1f6;color:#475467}.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.rowactions{display:flex;gap:6px;flex-wrap:wrap}.rowactions button{padding:7px 10px;font-size:12px}.empty{padding:30px;text-align:center;color:var(--muted)}.modalback{position:fixed;inset:0;background:rgba(16,24,40,.52);display:grid;place-items:center;padding:16px;z-index:20}.modal{background:#fff;border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}.modalhead{position:sticky;top:0;background:#fff;padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modalbody{padding:20px}.modalfoot{padding:15px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.x{background:#eef1f6;color:#344054;padding:7px 10px}.detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail{padding:11px;border:1px solid var(--line);border-radius:10px}.detail small{display:block;color:var(--muted);margin-bottom:3px}.detail strong{overflow-wrap:anywhere}.notice{padding:12px;border-radius:10px;background:#f3f6fb;color:#475467;margin:12px 0}.tabs{display:none}.toast{position:fixed;bottom:20px;right:20px;background:#172033;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:50;max-width:min(420px,90vw)}.client-actions{display:flex;gap:7px;flex-wrap:wrap}.footer{margin-top:24px;color:#98a2b3;font-size:11px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;width:auto}.wrap{padding:15px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.metric{font-size:22px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.heading h1{font-size:20px}.detailgrid{grid-template-columns:1fr}.wrap{padding:12px}.modalback{padding:7px}.modal{max-height:94vh}}
-</style>
+\n.payment-categories{display:grid;gap:12px;margin:18px 0}.payment-category{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.payment-category summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:750;font-size:15px}.payment-category summary::-webkit-details-marker{display:none}.payment-category summary:after{content:"＋";color:var(--primary);font-size:19px}.payment-category[open] summary:after{content:"−"}.payment-category-body{padding:0 14px 14px;display:grid;gap:12px}.payment-method{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fbfcfe}.payment-method-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.payment-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.payment-method-grid label{display:grid;gap:5px;font-size:12px;font-weight:650;color:#475467}.payment-method-grid input,.payment-method-grid textarea{width:100%;min-width:0;border:1px solid #d5dbe5;border-radius:8px;padding:10px;background:#fff;color:var(--ink)}.payment-method-grid input:disabled,.payment-method-grid textarea:disabled{background:#f1f3f6;color:#667085}.payment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.payment-footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}.payment-count{font-size:12px;color:var(--muted);font-weight:500}@media(max-width:560px){.payment-method-grid{grid-template-columns:1fr}.payment-footer{align-items:stretch}.payment-footer button{width:100%}}\n</style>
 </head>
 <body>
 <section id="loginScreen" class="login-wrap">
@@ -62,7 +62,7 @@
     </section>
     <section id="view-payments" class="hidden">
      <div class="heading"><h1>Métodos de pago</h1><button class="secondary" id="reloadPaymentSettings">Recargar</button></div>
-     <div class="panel"><p class="muted">Estos datos se guardan en Supabase y se comparten con las instalaciones de los clientes que consulten los métodos de pago.</p><div class="field"><label for="paymentJson">Configuración pública de métodos de pago (JSON)</label><textarea id="paymentJson" spellcheck="false"></textarea></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paymentsEnabled" checked> Mostrar métodos de pago a los clientes</label><div style="margin-top:15px"><button id="savePaymentSettings">Guardar métodos de pago</button></div></div>
+     <div class="panel"><p class="muted">Administra los datos que verán los clientes al seleccionar cómo pagar. Abre cada apartado para consultar, editar o agregar métodos.</p><div id="paymentCategories" class="payment-categories"><div class="empty">Cargando métodos de pago…</div></div><div class="payment-footer"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paymentsEnabled" checked> Mostrar métodos de pago a los clientes</label><button id="savePaymentSettings">Guardar todos los métodos de pago</button></div></div>
     </section>
     <section id="view-audit" class="hidden">
      <div class="heading"><h1>Historial de acciones</h1><button class="secondary" id="refreshAudit">Actualizar</button></div>
@@ -182,15 +182,63 @@ function clientActions(id){
  $("closeModal").onclick=closeModal;$("closeActions").onclick=closeModal;
  $("modalRoot").querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api("master-client-action",{business_id:id,operation:b.dataset.op,reason:$("actionReason").value});closeModal();toast("Acción aplicada.");await loadClients();await loadAudit()}catch(e){b.disabled=false;toast(e.message)}});
 }
+let paymentDraft={};
+const paymentEditing={};
+function normalizePaymentDetails(raw){
+ const d=raw&&typeof raw==="object"?JSON.parse(JSON.stringify(raw)):{};
+ const legacy=(name,key)=>({name,holder:d[key+"_titular"]||"",doc:d[key+"_doc"]||"",account:d[key+"_cuenta"]||"",phone:d[key+"_phone"]||""});
+ d.accounts=d.accounts&&typeof d.accounts==="object"?d.accounts:{};
+ if(!Array.isArray(d.accounts.transfer))d.accounts.transfer=[legacy("Mercantil","mercantil"),legacy("Banco Nacional de Crédito (BNC)","bnc")];
+ if(!Array.isArray(d.accounts.mobile))d.accounts.mobile=[legacy("Mercantil","mercantil"),legacy("Banco Nacional de Crédito (BNC)","bnc")];
+ d.accounts.zelle=Object.assign({holder:d.zelle_name||"",email:d.zelle_email||"",phone:d.zelle_phone||""},d.accounts.zelle||{});
+ d.accounts.binance=Object.assign({holder:d.binance_name||"",user:d.binance_id||"",currency:d.binance_currency||"USDT"},d.accounts.binance||{});
+ d.extra=Array.isArray(d.extra)?d.extra:(Array.isArray(d.accounts.extra)?d.accounts.extra:[]);
+ return d;
+}
+function paymentField(group,index,key,label,value){
+ const id=group+"_"+index,editing=!!paymentEditing[id];
+ return '<label>'+label+'<input data-payment-field="'+group+'|'+index+'|'+key+'" value="'+esc(value||"")+'" '+(editing?'':'disabled')+'></label>';
+}
+function paymentCard(group,index,title,fields){
+ const id=group+"_"+index,editing=!!paymentEditing[id];
+ return '<div class="payment-method"><div class="payment-method-head"><strong>'+esc(title)+'</strong><span class="payment-count">'+(editing?'Edición habilitada':'Solo lectura')+'</span></div><div class="payment-method-grid">'+fields+'</div><div class="payment-actions"><button class="'+(editing?'success':'secondary')+'" data-payment-action="'+(editing?'save-edit':'edit')+'" data-group="'+group+'" data-index="'+index+'">'+(editing?'Guardar cambios':'Editar datos')+'</button></div></div>';
+}
+function renderPaymentSettings(){
+ const d=paymentDraft,a=d.accounts||{};
+ const bankCards=(type)=>((a[type]||[]).map((x,i)=>paymentCard(type,i,x.name||("Método "+(i+1)),
+  paymentField(type,i,"name","Banco",x.name)+paymentField(type,i,"holder","Nombre del titular",x.holder)+paymentField(type,i,"doc","Identificación",x.doc)+paymentField(type,i,type==="transfer"?"account":"phone",type==="transfer"?"Número de cuenta":"Teléfono",type==="transfer"?x.account:x.phone)
+ )).join(""));
+ const z=a.zelle||{},b=a.binance||{};
+ const zelle=paymentCard("zelle",0,"Zelle",paymentField("zelle",0,"holder","Nombre del beneficiario",z.holder)+paymentField("zelle",0,"email","Correo electrónico",z.email)+paymentField("zelle",0,"phone","Teléfono (opcional)",z.phone));
+ const binance=paymentCard("binance",0,"Binance",paymentField("binance",0,"holder","Nombre del titular",b.holder)+paymentField("binance",0,"user","Usuario de pago",b.user)+paymentField("binance",0,"currency","Tipo de moneda",b.currency));
+ const extras=(d.extra||[]).map((x,i)=>paymentCard("extra",i,x.name||("Método adicional "+(i+1)),paymentField("extra",i,"name","Nombre del método",x.name)+paymentField("extra",i,"details","Datos o instrucciones",x.details)+paymentField("extra",i,"currency","Moneda (USD o BS)",x.currency))).join("");
+ const section=(id,title,content,count)=>'<details class="payment-category" '+(id==="transfer"?'open':'')+'><summary><span>'+title+'</span><span class="payment-count">'+count+'</span></summary><div class="payment-category-body">'+content+'</div></details>';
+ $("paymentCategories").innerHTML=
+  section("transfer","Transferencias bancarias",bankCards("transfer")+'<button class="secondary" data-payment-action="add-bank" data-group="transfer">+ Agregar cuenta bancaria</button>',(a.transfer||[]).length+" cuentas")+
+  section("mobile","Pago móvil",bankCards("mobile")+'<button class="secondary" data-payment-action="add-bank" data-group="mobile">+ Agregar método de pago móvil</button>',(a.mobile||[]).length+" métodos")+
+  section("usd","Cuentas en dólares",zelle+binance+extras+'<div class="payment-actions"><button class="secondary" data-payment-action="add-extra">+ Agregar otro método en dólares</button></div>',"Zelle, Binance y adicionales");
+}
 async function loadPaymentSettings(){
- try{const d=await api("master-payment-settings-get");$("paymentJson").value=JSON.stringify(d.settings?.public_details||{},null,2);$("paymentsEnabled").checked=d.settings?.is_enabled!==false}
+ try{const d=await api("master-payment-settings-get");paymentDraft=normalizePaymentDetails(d.settings?.public_details||{});Object.keys(paymentEditing).forEach(k=>delete paymentEditing[k]);$("paymentsEnabled").checked=d.settings?.is_enabled!==false;renderPaymentSettings()}
  catch(e){toast(e.message)}
 }
 async function savePaymentSettings(){
- let details;try{details=JSON.parse($("paymentJson").value)}catch(e){toast("El JSON tiene un error de formato.");return}
  $("savePaymentSettings").disabled=true;
- try{await api("master-payment-settings-update",{public_details:details,is_enabled:$("paymentsEnabled").checked});toast("Métodos de pago actualizados.");}
- catch(e){toast(e.message)}finally{$("savePaymentSettings").disabled=false}
+ try{
+  const d=paymentDraft,a=d.accounts||{};
+  ["transfer","mobile"].forEach(type=>{const first=(a[type]||[])[0];if(first){const key=type==="transfer"?"mercantil":"mercantil";if(type==="transfer"){d.mercantil_titular=first.holder||"";d.mercantil_doc=first.doc||"";d.mercantil_cuenta=first.account||""}else{d.mercantil_titular=first.holder||d.mercantil_titular||"";d.mercantil_doc=first.doc||d.mercantil_doc||"";d.mercantil_phone=first.phone||""}}});
+  d.zelle_name=a.zelle?.holder||"";d.zelle_email=a.zelle?.email||"";d.zelle_phone=a.zelle?.phone||"";
+  d.binance_name=a.binance?.holder||"";d.binance_id=a.binance?.user||"";d.binance_currency=a.binance?.currency||"USDT";
+  await api("master-payment-settings-update",{public_details:d,is_enabled:$("paymentsEnabled").checked});
+  toast("Métodos de pago actualizados.");Object.keys(paymentEditing).forEach(k=>delete paymentEditing[k]);renderPaymentSettings();
+ }catch(e){toast(e.message)}finally{$("savePaymentSettings").disabled=false}
+}
+function updatePaymentField(t){
+ const p=t.dataset.paymentField?.split("|");if(!p)return;
+ const [group,index,key]=p,i=Number(index),a=paymentDraft.accounts;
+ if(group==="transfer"||group==="mobile"){a[group][i][key]=t.value}
+ else if(group==="extra"){paymentDraft.extra[i][key]=t.value}
+ else{a[group][key]=t.value}
 }
 async function loadAudit(){
  $("auditTable").innerHTML='<div class="empty">Cargando historial…</div>';
@@ -211,6 +259,16 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 $("logoutBtn").onclick=()=>{accessToken="";sessionStorage.removeItem("gtd_master_token");currentUser=null;showLogin()};
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+$("paymentCategories").addEventListener("input",e=>{if(e.target.dataset.paymentField)updatePaymentField(e.target)});
+$("paymentCategories").addEventListener("click",e=>{
+ const b=e.target.closest("[data-payment-action]");if(!b)return;
+ const action=b.dataset.paymentAction,group=b.dataset.group,index=Number(b.dataset.index||0),key=group+"_"+index;
+ if(action==="edit"){paymentEditing[key]=true;renderPaymentSettings();return}
+ if(action==="save-edit"){paymentEditing[key]=false;renderPaymentSettings();toast("Cambios listos. Presiona Guardar todos los métodos para aplicarlos.");return}
+ if(action==="add-bank"){const list=paymentDraft.accounts[group];list.push({name:"Nuevo banco",holder:"",doc:"",account:"",phone:""});paymentEditing[group+"_"+(list.length-1)]=true;renderPaymentSettings();return}
+ if(action==="add-extra"){paymentDraft.extra=paymentDraft.extra||[];paymentDraft.extra.push({id:"m"+Date.now(),name:"Nuevo método",details:"",currency:"USD"});paymentEditing["extra_"+(paymentDraft.extra.length-1)]=true;renderPaymentSettings()}
+});
 $("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
 $("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
 window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;closeModal()});
