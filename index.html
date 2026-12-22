@@ -265,9 +265,9 @@ $("paymentCategories").addEventListener("click",e=>{
  const b=e.target.closest("[data-payment-action]");if(!b)return;
  const action=b.dataset.paymentAction,group=b.dataset.group,index=Number(b.dataset.index||0),key=group+"_"+index;
  if(action==="edit"){paymentEditing[key]=true;renderPaymentSettings();return}
- if(action==="save-edit"){paymentEditing[key]=false;renderPaymentSettings();toast("Cambios listos. Presiona Guardar todos los métodos para aplicarlos.");return}
- if(action==="add-bank"){const list=paymentDraft.accounts[group];list.push({name:"Nuevo banco",holder:"",doc:"",account:"",phone:""});paymentEditing[group+"_"+(list.length-1)]=true;renderPaymentSettings();return}
- if(action==="add-extra"){paymentDraft.extra=paymentDraft.extra||[];paymentDraft.extra.push({id:"m"+Date.now(),name:"Nuevo método",details:"",currency:"USD"});paymentEditing["extra_"+(paymentDraft.extra.length-1)]=true;renderPaymentSettings()}
+ if(action==="save-edit"){paymentEditing[key]=false;await savePaymentSettings();return}
+ if(action==="add-bank"){const list=paymentDraft.accounts[group];list.push({name:"Nuevo banco",holder:"",doc:"",account:"",phone:""});paymentEditing[group+"_"+(list.length-1)]=true;renderPaymentSettings();await savePaymentSettings();return}
+ if(action==="add-extra"){paymentDraft.extra=paymentDraft.extra||[];paymentDraft.extra.push({id:"m"+Date.now(),name:"Nuevo método",details:"",currency:"USD"});paymentEditing["extra_"+(paymentDraft.extra.length-1)]=true;renderPaymentSettings();await savePaymentSettings()}
 });
 $("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
 $("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
