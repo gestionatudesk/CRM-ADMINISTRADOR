@@ -606,7 +606,7 @@ $("loginForm").addEventListener("submit",async e=>{
   newDeviceSession();await registerMasterDevice();supportNotificationSince=new Date().toISOString();knownSupportNotifications.clear();
   const ctx=await api("get-context",{},true);
   if(!ctx.isMaster){accessToken="";sessionStorage.removeItem("gtd_master_token");throw new Error("Esta cuenta no tiene permisos de usuario maestro.");}
-  currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview");
+  currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview");await refreshPushButton();
  }catch(err){$("loginError").textContent=err.message}
  finally{$("loginBtn").disabled=false}
 });
