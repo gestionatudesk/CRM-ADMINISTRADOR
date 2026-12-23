@@ -35,6 +35,42 @@ html[data-theme="dark"] .theme-toggle{background:#344054;color:#f2f4f7}
 @media(max-width:560px){.theme-toggle{font-size:12px;padding:8px 9px}}
 
 .brand-logo{width:58px;height:58px;display:block;flex:0 0 auto;border-radius:13px}.login-brand,.app-brand{display:flex;align-items:center;gap:13px}.login-brand{justify-content:space-between;flex-wrap:wrap}.login-brand .brand-logo{width:72px;height:72px}.app-brand .brand-logo{width:52px;height:52px}@media(max-width:560px){.login-brand{gap:9px}.login-brand .brand-logo{width:62px;height:62px}.app-brand .brand-logo{width:42px;height:42px}}
+
+/* Paleta oscura alineada con CRM-PRUEBAS */
+html[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#0f1420;--panel:#182033;--ink:#e8edf7;--muted:#9aa6bd;--line:#2a3550;
+ --primary:#6ea8fe;--soft:#253653;--good:#5fd08f;--goodbg:#123b2b;
+ --warn:#ffcf3f;--warnbg:#4a3710;--bad:#f0857d;--badbg:#4b211f;
+ --shadow:0 12px 32px rgba(0,0,0,.32);
+}
+html[data-theme="dark"],html[data-theme="dark"] body,
+html[data-theme="dark"] .login-wrap{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] .login,html[data-theme="dark"] .card,
+html[data-theme="dark"] .stat,html[data-theme="dark"] .panel,
+html[data-theme="dark"] .tablewrap,html[data-theme="dark"] .modal,
+html[data-theme="dark"] .modalhead,html[data-theme="dark"] .payment-category,
+html[data-theme="dark"] .payment-method,html[data-theme="dark"] .notice,
+html[data-theme="dark"] .nav,html[data-theme="dark"] .toolbar,
+html[data-theme="dark"] .empty,html[data-theme="dark"] .ticket,
+html[data-theme="dark"] .support-card{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field textarea,html[data-theme="dark"] .field select,
+html[data-theme="dark"] .toolbar input,html[data-theme="dark"] .payment-method-grid input,
+html[data-theme="dark"] .payment-method-grid textarea{background:#0f1728!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8794aa}
+html[data-theme="dark"] button.secondary,html[data-theme="dark"] .x{background:#2a3550;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .nav button{background:#182033;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .nav button.active,html[data-theme="dark"] .nav button.on{background:var(--primary);color:#0b1220}
+html[data-theme="dark"] th{background:#253246;color:#d0d9e8}
+html[data-theme="dark"] td{color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] table{background:var(--panel)}
+html[data-theme="dark"] .pill{background:#344054;color:#eaecf0}
+html[data-theme="dark"] .muted,html[data-theme="dark"] .small{color:var(--muted)}
+html[data-theme="dark"] .theme-fab{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede}
+
 </style>
 </head>
 <body>
