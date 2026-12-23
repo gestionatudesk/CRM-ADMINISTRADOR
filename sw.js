@@ -1,4 +1,4 @@
-const CACHE_NAME = "gtd-admin-shell-v5";
+const CACHE_NAME = "gtd-admin-shell-v6";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -14,8 +14,8 @@ self.addEventListener("push", event => {
     body: message.body || "Llegó una nueva solicitud de soporte técnico.",
     icon: "./icon.svg",
     badge: "./icon.svg",
-    tag: message.ticketId ? "gtd-support-" + message.ticketId : "gtd-support-new",
-    renotify: false,
+    tag: "gtd-support-" + (message.notificationId || (message.ticketId || "new") + "-" + Date.now()),
+    renotify: true,
     data: { url: message.url || "./" }
   };
   event.waitUntil(self.registration.showNotification(title, options));
