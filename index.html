@@ -704,6 +704,20 @@ async function loadMasterUsers(){
   });
  }catch(e){$("masterUsersTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
+function masterUserErrorMessage(code){
+ const messages={
+  invalid_master_user_data:"Revisa los datos: hay un campo vacío o con formato inválido.",
+  invalid_master_user_name:"Indica el nombre completo.",
+  invalid_master_username:"El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.",
+  invalid_master_email:"El correo electrónico no tiene un formato válido.",
+  invalid_master_phone:"El teléfono debe contener al menos 7 números.",
+  invalid_master_password:"La contraseña debe tener al menos 10 caracteres.",
+  username_or_email_already_exists:"Ese nombre de usuario o correo ya está registrado.",
+  master_user_create_failed:"No se pudo crear la cuenta. Verifica que el correo no exista ya en el sistema de acceso.",
+  master_user_profile_create_failed:"No se pudo guardar el perfil del usuario. No se creó la cuenta; intenta nuevamente."
+ };
+ return messages[code]||code||"No se pudo crear el usuario.";
+}
 $("refreshMasterUsers").onclick=loadMasterUsers;
 $("createMasterUserForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -715,7 +729,7 @@ $("createMasterUserForm").addEventListener("submit",async e=>{
   await api("master-user-create",{full_name:$("newMasterName").value.trim(),username:$("newMasterUsername").value.trim(),email:$("newMasterEmail").value.trim(),phone:$("newMasterPhone").value.trim(),password});
   $("createMasterUserForm").reset();$("createMasterUserMessage").textContent="Usuario creado. Entrégale sus credenciales por un canal seguro.";
   toast("Usuario maestro creado correctamente.");await loadMasterUsers();
- }catch(err){$("createMasterUserMessage").textContent=err.message}
+ }catch(err){$("createMasterUserMessage").textContent=masterUserErrorMessage(err.message)}
  finally{btn.disabled=false}
 });
 
