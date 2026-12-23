@@ -95,6 +95,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
    <nav class="nav" aria-label="Navegación">
     <button class="active" data-view="overview">▦ Resumen</button>
     <button data-view="pending">◷ Pagos por validar</button>
+    <button data-view="renewals">◷ Renovaciones</button>
     <button data-view="clients">▤ Clientes y membresías</button>
     <button data-view="payments">◇ Métodos de pago</button>
     <button data-view="packages">▣ Paquetes y precios</button>
@@ -117,6 +118,10 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
      <div class="heading"><h1>Pagos por validar</h1><button class="secondary" id="refreshPending">Actualizar lista</button></div>
      <div class="notice">Las solicitudes iniciales se muestran desde la más antigua hasta la más reciente. Al validar, se activa la membresía inicial de 60 días.</div>
      <div id="pendingTable" class="panel"><div class="empty">Cargando solicitudes…</div></div>
+    </section>
+    <section id="view-renewals" class="hidden">
+     <div class="heading"><h1>Renovaciones por validar</h1><button class="secondary" id="refreshRenewals">Actualizar</button></div>
+     <div class="panel" id="renewalPaymentsTable"><div class="empty">Cargando solicitudes…</div></div>
     </section>
     <section id="view-clients" class="hidden">
      <div class="heading"><h1>Clientes y membresías</h1><button class="secondary" id="refreshClients">Actualizar lista</button></div>
@@ -192,8 +197,8 @@ function showLogin(){ $("appScreen").classList.add("hidden");$("loginScreen").cl
 function setView(view){
  activeView=view;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- ["overview","pending","clients","payments","packages","support","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
- if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="packages")loadPackages();if(view==="support")loadSupport();if(view==="audit")loadAudit();
+ ["overview","pending","renewals","clients","payments","packages","support","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+ if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="renewals")loadMembershipPayments();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="packages")loadPackages();if(view==="support")loadSupport();if(view==="audit")loadAudit();
 }
 function pill(status){
  const map={active:["Activa","good"],expired:["Vencida","bad"],suspended:["Suspendida","warn"],blocked:["Bloqueada","bad"],pending:["Pendiente","warn"]};
@@ -377,20 +382,47 @@ async function loadSupport(){
   supportCache=d.tickets||[];
   if(!supportCache.length){$("supportTable").innerHTML='<div class="empty">No hay tickets para este filtro.</div>';return}
   $("supportTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>Repositorio</th><th>Asunto</th><th>Solicitante</th><th>Estado</th><th></th></tr></thead><tbody>'+supportCache.map(t=>'<tr><td>'+date(t.created_at)+'</td><td><strong>'+esc(t.business?.legal_name||"Empresa")+'</strong><div class="muted small">'+esc(t.business?.trade_name||"")+'</div></td><td>'+esc(t.repository_name||"—")+'</td><td>'+esc(t.subject)+'</td><td>'+esc(t.requester_name)+'<div class="muted small">'+esc(t.requester_email)+'</div></td><td>'+supportPill(t.status)+'</td><td><button data-support-ticket="'+esc(t.id)+'">Abrir ticket</button></td></tr>').join("")+'</tbody></table></div>';
-  if(supportSelected&&!supportCache.some(t=>t.id===supportSelected.id)){supportSelected=null;$("supportDetail").classList.add("hidden")}
+  if(supportSelected&&!supportCache.some(t=>t.id===supportSelected.id)){supportSelected=null;closeModal()}
  }catch(e){$("supportTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
 async function openSupportTicket(id){
- $("supportDetail").classList.remove("hidden");$("supportDetail").innerHTML='<div class="empty">Cargando detalle del ticket…</div>';
+ $("modalRoot").innerHTML='<div class="empty">Cargando detalle del ticket…</div>';
  try{
   const d=await api("master-support-ticket",{ticket_id:id});supportSelected=d.ticket;
   const t=d.ticket,messages=d.messages||[];
-  $("supportDetail").innerHTML='<div class="heading"><div><h2 style="margin:0">'+esc(t.subject)+'</h2><p class="muted small">'+esc(t.id)+' · '+date(t.created_at)+'</p></div><button class="secondary" id="closeSupportDetail">Cerrar detalle</button></div>'+
+  $("modalRoot").innerHTML='<div class="modalback" id="supportModalBack"><div class="modal"><div class="modalhead"><div><h2 style="margin:0">'+esc(t.subject)+'</h2><p class="muted small">'+esc(t.id)+' · '+date(t.created_at)+'</p></div><button class="secondary" id="closeSupportDetail">Cerrar detalle</button></div></div><div class="modalbody">'+
    '<div class="detailgrid"><div class="detail"><small>Empresa</small><strong>'+esc(t.business?.legal_name||"—")+'</strong></div><div class="detail"><small>Repositorio</small><strong>'+esc(t.repository_name||"—")+'</strong></div><div class="detail"><small>Solicitante</small><strong>'+esc(t.requester_name)+'</strong></div><div class="detail"><small>Correo</small><strong>'+esc(t.requester_email)+'</strong></div><div class="detail"><small>Usuario</small><strong>'+esc(t.requester_username)+'</strong></div><div class="detail"><small>Estado actual</small><strong>'+supportStatus(t.status)+'</strong></div></div>'+
    '<div class="notice" style="margin-top:14px"><strong>Descripción inicial</strong><p>'+esc(t.context)+'</p></div><h3>Conversación del ticket</h3>'+
    (messages.map(m=>'<div class="notice"><strong>'+esc(m.sender_type==="master"?"Soporte · "+m.sender_name:m.sender_name)+'</strong><p>'+esc(m.message)+'</p><small class="muted">'+date(m.created_at)+'</small></div>').join("")||'<p class="muted">No hay mensajes adicionales.</p>')+
    '<form id="supportUpdateForm"><div class="field"><label for="supportReply">Responder al cliente</label><textarea id="supportReply" name="message" rows="4" maxlength="4000" placeholder="Escribe la respuesta que verá el cliente en su CRM"></textarea></div><div class="field"><label for="supportNewStatus">Estado del ticket</label><select id="supportNewStatus" name="status"><option value="open" '+(t.status==="open"?"selected":"")+'>Recibido</option><option value="attended" '+(t.status==="attended"?"selected":"")+'>Atendido</option><option value="closed" '+(t.status==="closed"?"selected":"")+'>Ticket cerrado</option></select></div><button type="submit">Guardar respuesta y estado</button></form>';
- }catch(e){$("supportDetail").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ }catch(e){$("modalRoot").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+
+async function loadMembershipPayments(){
+ $("renewalPaymentsTable").innerHTML='<div class="empty">Cargando solicitudes…</div>';
+ try{
+  const d=await api("master-membership-payments");const rows=(d.payments||[]).filter(p=>p.status==="pending_review");
+  if(!rows.length){$("renewalPaymentsTable").innerHTML='<div class="empty">No hay renovaciones pendientes de validación.</div>';return}
+  $("renewalPaymentsTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>RIF</th><th>Paquete</th><th>Duración</th><th>Monto</th><th>Método</th><th>Referencia</th><th></th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+date(p.submitted_at)+'</td><td>'+esc(p.business?.legal_name||"—")+'</td><td>'+esc(p.business?.rif||"—")+'</td><td>'+esc(p.package_name||"—")+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+money(p.amount)+'</td><td>'+esc(p.payment_method)+'</td><td>'+esc(p.payment_reference)+'</td><td><button data-renewal-payment="'+esc(p.id)+'">Revisar</button></td></tr>').join("")+'</tbody></table></div>';
+ }catch(e){$("renewalPaymentsTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+async function openRenewalPayment(id){
+ try{
+  const d=await api("master-membership-payments"),p=(d.payments||[]).find(x=>x.id===id);if(!p)return;
+  $("modalRoot").innerHTML='<div class="modalback" id="renewalModalBack"><div class="modal"><div class="modalhead"><strong>Validar renovación</strong><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="detailgrid">'+[
+   ["Empresa",p.business?.legal_name],["RIF",p.business?.rif],["Paquete",p.package_name],["Duración",Number(p.duration_days||0)+" días"],["Monto",money(p.amount)],["Método",p.payment_method],["Referencia",p.payment_reference],["Fecha",date(p.submitted_at)]
+  ].map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]||"—")+'</strong></div>').join("")+'</div><div class="field"><label for="renewalRejectReason">Motivo del rechazo</label><textarea id="renewalRejectReason" style="min-height:85px"></textarea></div></div><div class="modalfoot"><button class="secondary" id="cancelRenewalReview">Volver</button><button class="danger" id="rejectRenewalPayment">Rechazar pago</button><button class="success" id="approveRenewalPayment">Validar pago</button></div></div></div>';
+  $("closeModal").onclick=closeModal;$("cancelRenewalReview").onclick=closeModal;
+  $("renewalModalBack").addEventListener("click",e=>{if(e.target.id==="renewalModalBack")closeModal()});
+  $("approveRenewalPayment").onclick=()=>reviewMembershipPayment(p,true);
+  $("rejectRenewalPayment").onclick=()=>reviewMembershipPayment(p,false);
+ }catch(e){toast(e.message)}
+}
+async function reviewMembershipPayment(p,approve){
+ const reason=$("renewalRejectReason")?.value.trim()||"";
+ if(!approve&&!reason){toast("Indica el motivo del rechazo.");return}
+ try{await api("review-membership-payment",{payment_id:p.id,approve,reason});closeModal();toast(approve?"Pago validado. Se acreditaron los días de membresía.":"Pago rechazado.");await loadMembershipPayments();await loadOverview();await loadClients()}
+ catch(e){toast(e.message)}
 }
 
 async function loadAudit(){
@@ -427,10 +459,12 @@ $("refreshOverview").onclick=loadOverview;
 $("refreshPackages").onclick=loadPackages;$("addPackage").onclick=()=>openPackageEditor(null);
 $("packagesTable").addEventListener("click",e=>{const edit=e.target.closest("[data-package-edit]"),status=e.target.closest("[data-package-status]");if(edit){const p=packagesCache.find(x=>x.id===edit.dataset.packageEdit);if(p)openPackageEditor(p)}if(status)changePackageStatus(status.dataset.packageStatus,status.dataset.active==="true")});
 $("refreshSupport").onclick=loadSupport;
+$("refreshRenewals").onclick=loadMembershipPayments;
+$("renewalPaymentsTable").addEventListener("click",e=>{const b=e.target.closest("[data-renewal-payment]");if(b)openRenewalPayment(b.dataset.renewalPayment)});
 $("supportStatusFilter").onchange=loadSupport;
 $("supportTable").addEventListener("click",e=>{const b=e.target.closest("[data-support-ticket]");if(b)openSupportTicket(b.dataset.supportTicket)});
-$("supportDetail").addEventListener("click",e=>{if(e.target.id==="closeSupportDetail"){$("supportDetail").classList.add("hidden");supportSelected=null}});
-$("supportDetail").addEventListener("submit",async e=>{
+$("modalRoot").addEventListener("click",e=>{if(e.target.id==="closeSupportDetail"||e.target.id==="supportModalBack"){closeModal();supportSelected=null}});
+$("modalRoot").addEventListener("submit",async e=>{
  if(e.target.id!=="supportUpdateForm")return;e.preventDefault();if(!supportSelected)return;
  const message=e.target.elements.message.value.trim(),status=e.target.elements.status.value;
  if(!message&&!status){toast("Escribe una respuesta o selecciona un estado.");return}
