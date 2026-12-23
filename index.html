@@ -97,6 +97,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
     <button data-view="pending">◷ Pagos por validar</button>
     <button data-view="clients">▤ Clientes y membresías</button>
     <button data-view="payments">◇ Métodos de pago</button>
+    <button data-view="packages">▣ Paquetes y precios</button>
     <button data-view="support">▣ Soporte técnico</button>
     <button data-view="audit">☷ Historial de acciones</button>
    </nav>
@@ -125,6 +126,11 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
     <section id="view-payments" class="hidden">
      <div class="heading"><h1>Métodos de pago</h1><button class="secondary" id="reloadPaymentSettings">Recargar</button></div>
      <div class="panel"><p class="muted">Administra los datos que verán los clientes al seleccionar cómo pagar. Abre cada apartado para consultar, editar o agregar métodos.</p><div id="paymentCategories" class="payment-categories"><div class="empty">Cargando métodos de pago…</div></div><div class="payment-footer"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paymentsEnabled" checked> Mostrar métodos de pago a los clientes</label><button id="savePaymentSettings">Guardar todos los métodos de pago</button></div></div>
+    </section>
+    <section id="view-packages" class="hidden">
+     <div class="heading"><h1>Paquetes y precios</h1><div class="rowactions"><button class="secondary" id="refreshPackages">Refrescar</button><button id="addPackage">Agregar paquete</button></div></div>
+     <div class="notice">Los precios activos se consultan desde el catálogo central. Los cambios aplican a nuevos registros y pagos; los pagos anteriores conservan su monto histórico.</div>
+     <div class="panel" id="packagesTable"><div class="empty">Cargando paquetes…</div></div>
     </section>
     <section id="view-support" class="hidden">
      <div class="heading"><h1>Soporte técnico</h1><button class="secondary" id="refreshSupport">Actualizar tickets</button></div>
@@ -186,8 +192,8 @@ function showLogin(){ $("appScreen").classList.add("hidden");$("loginScreen").cl
 function setView(view){
  activeView=view;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- ["overview","pending","clients","payments","support","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
- if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="support")loadSupport();if(view==="audit")loadAudit();
+ ["overview","pending","clients","payments","packages","support","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+ if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="packages")loadPackages();if(view==="support")loadSupport();if(view==="audit")loadAudit();
 }
 function pill(status){
  const map={active:["Activa","good"],expired:["Vencida","bad"],suspended:["Suspendida","warn"],blocked:["Bloqueada","bad"],pending:["Pendiente","warn"]};
@@ -328,6 +334,39 @@ function updatePaymentField(t){
  else{a[group][key]=t.value}
 }
 
+let packagesCache=[];
+async function loadPackages(){
+ $("packagesTable").innerHTML='<div class="empty">Cargando paquetes…</div>';
+ try{const d=await api("master-packages-get");packagesCache=d.packages||[];renderPackages()}
+ catch(e){$("packagesTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function renderPackages(){
+ if(!packagesCache.length){$("packagesTable").innerHTML='<div class="empty">Todavía no hay paquetes registrados.</div>';return}
+ const rows=packagesCache.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><div class="small muted">'+esc(p.description||"")+'</div><div class="small muted">'+p.duration_days+' días · '+(p.is_initial?'Pago inicial':'Membresía')+'</div></td><td><strong>'+money(p.price)+' USD</strong></td><td><div class="rowactions"><button class="secondary" data-package-edit="'+p.id+'">Editar</button><button class="'+(p.is_active?'danger':'success')+'" data-package-status="'+p.id+'" data-active="'+(!p.is_active)+'">'+(p.is_active?'Inactivar':'Activar')+'</button><span class="pill '+(p.is_active?'good':'bad')+'">'+(p.is_active?'Activo':'Inactivo')+'</span></div></td></tr>').join("");
+ $("packagesTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Descripción del producto</th><th>Precio</th><th>Acciones</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function openPackageEditor(p){
+ const editing=!!p;
+ const name=p?p.name:"",desc=p?p.description:"",price=p?p.price:"",days=p?p.duration_days:"";
+ $("modalRoot").innerHTML='<div class="modalback"><div class="modal" role="dialog" aria-modal="true"><div class="modalhead"><strong>'+(editing?'Editar precio del paquete':'Agregar paquete')+'</strong><button class="x" id="closePackageModal">Cerrar</button></div><form id="packageForm"><div class="modalbody">'+
+ '<div class="field"><label>Nombre del paquete</label><input name="name" required maxlength="120" value="'+esc(name)+'" '+(editing?'readonly':'')+'></div>'+
+ '<div class="field"><label>Descripción</label><input name="description" maxlength="500" value="'+esc(desc)+'" '+(editing?'readonly':'')+'></div>'+
+ '<div class="detailgrid"><div class="field"><label>Precio en dólares (USD)</label><input name="price" type="number" min="0" step="0.01" required value="'+price+'"></div>'+
+ '<div class="field"><label>Duración en días</label><input name="duration_days" type="number" min="1" step="1" required value="'+days+'" '+(editing?'readonly':'')+'></div></div>'+
+ '<div class="notice">'+(editing?'Al guardar se actualizará el precio en el catálogo central.':'El paquete estará disponible para los CRM conectados al catálogo central.')+'</div></div>'+
+ '<div class="modalfoot"><button type="button" class="secondary" id="cancelPackageModal">Cancelar</button><button type="submit" id="savePackageBtn">Guardar</button></div></form></div></div>';
+ $("closePackageModal").onclick=closeModal;$("cancelPackageModal").onclick=closeModal;
+ $("packageForm").onsubmit=async ev=>{
+  ev.preventDefault();const f=ev.target,b=$("savePackageBtn");b.disabled=true;
+  try{await api("master-package-save",{id:p?p.id:null,name:f.elements.name.value.trim(),description:f.elements.description.value.trim(),price:Number(f.elements.price.value),duration_days:Number(f.elements.duration_days.value),is_initial:p&&p.is_initial===true});closeModal();toast(editing?'Precio actualizado.':'Paquete agregado.');await loadPackages()}
+  catch(err){toast(err.message)}finally{b.disabled=false}
+ };
+}
+async function changePackageStatus(id,isActive){
+ try{await api("master-package-status",{id,is_active:isActive});toast(isActive?'Paquete activado.':'Paquete inactivado.');await loadPackages()}
+ catch(e){toast(e.message)}
+}
+
 let supportCache=[],supportSelected=null;
 function supportStatus(status){return status==="closed"?"Ticket cerrado":status==="attended"?"Atendido":"Recibido"}
 function supportPill(status){const m={open:["Recibido","warn"],attended:["Atendido","good"],closed:["Ticket cerrado","bad"]};const x=m[status]||m.open;return '<span class="pill '+x[1]+'">'+x[0]+'</span>'}
@@ -385,6 +424,8 @@ $("paymentCategories").addEventListener("click",async e=>{
 });
 
 $("refreshOverview").onclick=loadOverview;
+$("refreshPackages").onclick=loadPackages;$("addPackage").onclick=()=>openPackageEditor(null);
+$("packagesTable").addEventListener("click",e=>{const edit=e.target.closest("[data-package-edit]"),status=e.target.closest("[data-package-status]");if(edit){const p=packagesCache.find(x=>x.id===edit.dataset.packageEdit);if(p)openPackageEditor(p)}if(status)changePackageStatus(status.dataset.packageStatus,status.dataset.active==="true")});
 $("refreshSupport").onclick=loadSupport;
 $("supportStatusFilter").onchange=loadSupport;
 $("supportTable").addEventListener("click",e=>{const b=e.target.closest("[data-support-ticket]");if(b)openSupportTicket(b.dataset.supportTicket)});
@@ -403,7 +444,7 @@ window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;clos
 
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "support":loadSupport();break;case "audit":loadAudit();break;}},30000);
+setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "packages":loadPackages();break;case "support":loadSupport();break;case "audit":loadAudit();break;}},30000);
 if(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
 })();
 </script>
