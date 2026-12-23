@@ -531,10 +531,27 @@ function newDeviceSession(){deviceSessionId=crypto.randomUUID?crypto.randomUUID(
 async function registerMasterDevice(){await api("master-device-register",Object.assign({device_session_id:deviceSessionId},browserDeviceInfo()),true)}
 async function loadDevices(){
  $("devicesTable").innerHTML='<div class="empty">Consultando dispositivos…</div>';
- try{const d=await api("master-device-list"),items=d.devices||[];
-  if(!items.length){$("devicesTable").innerHTML='<div class="empty">No hay dispositivos registrados.</div>';return}
-  $("devicesTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Dispositivo</th><th>Navegador</th><th>Dirección IP</th><th>Primer acceso</th><th>Última actividad</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+
-   items.map(x=>'<tr><td><strong>'+esc(x.device_name)+'</strong><div class="muted small">'+esc(x.operating_system)+' · '+esc(x.device_type)+'</div></td><td>'+esc(x.browser)+'</td><td>'+esc(x.ip_address||"No disponible")+'</td><td>'+date(x.first_seen_at)+'</td><td>'+date(x.last_seen_at)+'</td><td>'+(x.revoked_at?'<span class="pill bad">Sesión cerrada</span>':(x.session_id===deviceSessionId?'<span class="pill good">Este dispositivo</span>':'<span class="pill warn">Activa</span>'))+'</td><td>'+(x.revoked_at?"—":x.session_id===deviceSessionId?'<button class="secondary" disabled>Sesión actual</button>':'<button class="danger" data-revoke-device="'+esc(x.session_id)+'">Cerrar sesión</button>')+'</td></tr>').join("")+
+ try{
+  const d=await api("master-device-list"),raw=d.devices||[];
+  if(!raw.length){$("devicesTable").innerHTML='<div class="empty">No hay dispositivos registrados.</div>';return}
+  // Consolidar por IP: se conserva el registro más reciente y se actualizan los extremos de actividad.
+  const groups=new Map();
+  raw.forEach(x=>{
+   const ip=String(x.ip_address||"").trim();
+   const key=ip?ip:"sin-ip:"+String(x.session_id||Math.random());
+   if(!groups.has(key))groups.set(key,{latest:x,first:x.first_seen_at,last:x.last_seen_at,count:0,active:[]});
+   const g=groups.get(key);g.count++;
+   if(x.first_seen_at&&(!g.first||new Date(x.first_seen_at)<new Date(g.first)))g.first=x.first_seen_at;
+   if(x.last_seen_at&&(!g.last||new Date(x.last_seen_at)>new Date(g.last))){g.last=x.last_seen_at;g.latest=x}
+   if(!x.revoked_at)g.active.push(x);
+  });
+  const items=Array.from(groups.values()).map(g=>{
+   const current=g.active.find(x=>x.session_id===deviceSessionId);
+   const target=current||g.active.sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0))[0]||g.latest;
+   return {...g.latest,first_seen_at:g.first,last_seen_at:g.last,group_count:g.count,revoked_at:g.active.length?null:g.latest.revoked_at,session_id:target.session_id,group_current:!!current,group_active:g.active.length>0};
+  }).sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0));
+  $("devicesTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Dispositivo / grupo</th><th>Navegador</th><th>Dirección IP</th><th>Primer acceso</th><th>Última actividad</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+
+   items.map(x=>'<tr><td><strong>'+esc(x.device_name)+'</strong><div class="muted small">'+esc(x.operating_system)+' · '+esc(x.device_type)+(x.group_count>1?' · '+x.group_count+' sesiones agrupadas':'')+'</div></td><td>'+esc(x.browser)+'</td><td>'+esc(x.ip_address||"No disponible")+'</td><td>'+date(x.first_seen_at)+'</td><td>'+date(x.last_seen_at)+'</td><td>'+(!x.group_active?'<span class="pill bad">Sesiones cerradas</span>':(x.group_current?'<span class="pill good">Este dispositivo</span>':'<span class="pill warn">Activo</span>'))+'</td><td>'+(!x.group_active?"—":x.group_current?'<button class="secondary" disabled>Sesión actual</button>':'<button class="danger" data-revoke-device="'+esc(x.session_id)+'">Cerrar sesión reciente</button>')+'</td></tr>').join("")+
    '</tbody></table></div>';
  }catch(e){$("devicesTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
