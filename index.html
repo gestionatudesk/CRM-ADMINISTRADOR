@@ -89,7 +89,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
  <div class="wrap">
   <header class="top">
    <div><div class="brand">Gestiona<span>tu</span>desk</div><div class="muted small">Centro de control de la plataforma</div></div>
-   <div class="topright"><span id="masterLabel" class="small muted"></span><button type="button" class="secondary" id="installAppBtn">Instalar app</button><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
+   <div class="topright"><span id="masterLabel" class="small muted"></span><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
   </header>
   <div class="layout">
    <nav class="nav" aria-label="Navegación">
@@ -102,7 +102,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
    </nav>
    <main class="content">
     <section id="view-overview">
-     <div class="heading"><h1>Resumen de la plataforma</h1><button class="secondary" id="refreshOverview">Actualizar</button></div>
+     <div class="heading"><h1>Resumen de la plataforma</h1></div>
      <div class="cards">
       <div class="card"><div class="metric-label">Solicitudes por validar</div><div class="metric" id="mPending">—</div></div>
       <div class="card"><div class="metric-label">Empresas registradas</div><div class="metric" id="mClients">—</div></div>
@@ -149,7 +149,7 @@ const SUPABASE_URL="https://frlzfaatusvvqqqdgokt.supabase.co";
 const SUPABASE_KEY="sb_publishable_ntnFuUODHOACgDcAb4q_Qw_Nw_wQFES";
 const GATEWAY=SUPABASE_URL+"/functions/v1/crm-gateway";
 let accessToken=sessionStorage.getItem("gtd_master_token")||"";
-let currentUser=null,clientsCache=[],pendingCache=[];
+let currentUser=null,clientsCache=[],pendingCache=[],activeView="overview";
 const ICON_MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 const ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==="dark":!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}
@@ -184,6 +184,7 @@ async function api(action,data={},auth=true){
 function showApp(){ $("loginScreen").classList.add("hidden");$("appScreen").classList.remove("hidden"); }
 function showLogin(){ $("appScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden"); }
 function setView(view){
+ activeView=view;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  ["overview","pending","clients","payments","support","audit"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
  if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="support")loadSupport();if(view==="audit")loadAudit();
@@ -395,22 +396,13 @@ $("supportDetail").addEventListener("submit",async e=>{
  try{await api("master-support-update",{ticket_id:supportSelected.id,message,status});toast("Ticket actualizado.");await loadSupport();await openSupportTicket(supportSelected.id)}
  catch(err){toast(err.message)}finally{b.disabled=false}
 });
-$("refreshOverview").onclick=loadOverview;$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
+$("refreshPending").onclick=loadPending;$("refreshClients").onclick=loadClients;$("reloadPaymentSettings").onclick=loadPaymentSettings;$("savePaymentSettings").onclick=savePaymentSettings;$("refreshAudit").onclick=loadAudit;
 $("clientSearch").addEventListener("input",renderClients);$("clientFilter").addEventListener("change",renderClients);
 window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;closeModal()});
 
-let deferredInstallPrompt=null;
-const installButton=$("installAppBtn");
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;installButton.classList.remove("hidden")});
-window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;installButton.textContent="App instalada";installButton.disabled=true});
-installButton.addEventListener("click",async()=>{
- if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice?.outcome==="accepted")installButton.textContent="Instalando…";deferredInstallPrompt=null;return}
- const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
- alert(isIOS?"Para instalar: abre el menú Compartir de Safari y selecciona ‘Añadir a pantalla de inicio’.":"Si tu navegador ofrece la opción, abre su menú y selecciona ‘Instalar Gestiona Tu Desk’ o ‘Instalar aplicación’. En Chrome también puede aparecer el icono de instalación en la barra de direcciones.");
-});
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-setInterval(()=>{if(accessToken&&!$("view-support").classList.contains("hidden"))loadSupport()},30000);
+setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "support":loadSupport();break;case "audit":loadAudit();break;}},30000);
 if(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
 })();
 </script>
