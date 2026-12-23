@@ -562,7 +562,7 @@ async function enableSupportNotifications(){
   await api("master-push-subscribe",{subscription:subscription.toJSON()});
   await api("master-push-test");
   btn.textContent="Notificaciones push activas";
-  toast("Este dispositivo quedó registrado y recibió la notificación de prueba.");
+  toast("Este dispositivo quedó registrado y se envió una notificación de prueba.");
  }catch(e){btn.textContent="Activar notificaciones push";toast("No se pudo activar Web Push: "+e.message)}
  finally{btn.disabled=false}
 }
