@@ -478,7 +478,7 @@ window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;clos
 
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "packages":loadPackages();break;case "support":loadSupport();break;case "audit":loadAudit();break;}},30000);
+setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "packages":loadPackages();break;case "support":loadSupport();break;case "renewals":loadMembershipPayments();break;case "audit":loadAudit();break;}},30000);
 if(accessToken){api("get-context").then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview")}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(()=>{accessToken="";sessionStorage.removeItem("gtd_master_token")})}
 })();
 </script>
