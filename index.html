@@ -105,14 +105,24 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
    <main class="content">
     <section id="view-overview">
      <div class="heading"><h1>Resumen de la plataforma</h1><button class="secondary" id="refreshOverview">Refrescar</button></div>
+     <div class="toolbar" id="overviewFilters">
+      <button class="secondary" data-overview-period="today">Hoy</button>
+      <button class="secondary" data-overview-period="month">Mes actual</button>
+      <button class="secondary" data-overview-period="all">General</button>
+      <select id="overviewMonth" aria-label="Meses anteriores"><option value="">Meses anteriores…</option></select>
+     </div>
      <div class="cards">
       <div class="card"><div class="metric-label">Solicitudes por validar</div><div class="metric" id="mPending">—</div></div>
       <div class="card"><div class="metric-label">Empresas registradas</div><div class="metric" id="mClients">—</div></div>
       <div class="card"><div class="metric-label">Ingresos por membresías</div><div class="metric" id="mRenewals">—</div></div>
       <div class="card"><div class="metric-label">Pagos iniciales validados</div><div class="metric" id="mInitial">—</div></div>
       <div class="card"><div class="metric-label">Total validado</div><div class="metric" id="mTotal">—</div></div>
+      <div class="card"><div class="metric-label">Solicitudes recibidas en soporte</div><div class="metric" id="mSupportTotal">—</div></div>
+      <div class="card"><div class="metric-label">Atendidas o cerradas</div><div class="metric" id="mSupportAttended">—</div></div>
+      <div class="card"><div class="metric-label">Conversión / atención (cerradas ÷ total)</div><div class="metric" id="mSupportConversion">—</div></div>
      </div>
-     <div class="panel"><h2>Control financiero</h2><p class="muted">Los ingresos se calculan únicamente con pagos aprobados. Los pagos reportados que todavía no han sido validados no se suman al total recibido.</p><div id="overviewMessage" class="small muted"></div></div>
+     <div class="panel"><h2>Control financiero</h2><p class="muted">Los ingresos se calculan únicamente con pagos aprobados dentro del período seleccionado. Las solicitudes pendientes no se suman al total recibido.</p><div id="overviewMessage" class="small muted"></div></div>
+     <div class="panel"><h2>Clientes con vencimiento próximo</h2><p class="muted">Empresas con 10 días o menos de membresía vigente.</p><div id="expiringClientsTable"><div class="empty">Cargando…</div></div></div>
     </section>
     <section id="view-pending" class="hidden">
      <div class="heading"><h1>Pagos por validar</h1><button class="secondary" id="refreshPending">Actualizar lista</button></div>
@@ -205,9 +215,20 @@ function pill(status){
  const x=map[status]||[status||"Sin membresía",""];
  return '<span class="pill '+x[1]+'">'+x[0]+"</span>";
 }
+let overviewPeriod="all",overviewMonth="";
 async function loadOverview(){
- try{const d=await api("master-dashboard");$("mPending").textContent=d.pendingRequests??0;$("mClients").textContent=d.totalClients??0;$("mRenewals").textContent=money(d.membershipRevenue);$("mInitial").textContent=money(d.initialPaymentRevenue);$("mTotal").textContent=money(d.validatedRevenue);$("overviewMessage").textContent="Solicitudes iniciales pendientes: "+(d.pendingInitialPayments??0)+" · Renovaciones pendientes: "+(d.pendingRenewalPayments??0);}
- catch(e){$("overviewMessage").textContent=e.message}
+ try{
+  const d=await api("master-dashboard",{period:overviewPeriod,month:overviewMonth});
+  $("mPending").textContent=d.pendingRequests??0;$("mClients").textContent=d.totalClients??0;
+  $("mRenewals").textContent=money(d.membershipRevenue);$("mInitial").textContent=money(d.initialPaymentRevenue);$("mTotal").textContent=money(d.validatedRevenue);
+  $("mSupportTotal").textContent=d.supportTotal??0;$("mSupportAttended").textContent=d.supportAttended??0;$("mSupportConversion").textContent=Number(d.supportConversion??0).toLocaleString("es-VE",{maximumFractionDigits:1})+"%";
+  $("overviewMessage").textContent="Solicitudes iniciales pendientes: "+(d.pendingInitialPayments??0)+" · Renovaciones pendientes: "+(d.pendingRenewalPayments??0)+" · Período: "+(overviewPeriod==="today"?"Hoy":overviewPeriod==="month"?"Mes actual":overviewPeriod==="previous"?overviewMonth:"General");
+  const monthSelect=$("overviewMonth"),previous=monthSelect.value;monthSelect.innerHTML='<option value="">Meses anteriores…</option>'+(d.availableMonths||[]).filter(x=>x!==new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")).map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+  if(overviewPeriod==="previous"&&overviewMonth&&[...monthSelect.options].some(o=>o.value===overviewMonth))monthSelect.value=overviewMonth;
+  const exp=d.expiringClients||[];
+  $("expiringClientsTable").innerHTML=exp.length?'<div class="tablewrap"><table><thead><tr><th>Empresa</th><th>RIF</th><th>Vencimiento</th><th>Días restantes</th></tr></thead><tbody>'+exp.map(x=>'<tr><td>'+esc(x.business?.legal_name||x.business?.trade_name||"Empresa")+'</td><td>'+esc(x.business?.rif||"—")+'</td><td>'+date(x.expires_at)+'</td><td><b>'+x.days_remaining+'</b></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No hay clientes con vencimiento dentro de los próximos 10 días.</div>';
+  document.querySelectorAll("[data-overview-period]").forEach(b=>b.classList.toggle("active",b.dataset.overviewPeriod===overviewPeriod));
+ }catch(e){$("overviewMessage").textContent=e.message}
 }
 async function loadPending(){
  $("pendingTable").innerHTML='<div class="empty">Cargando solicitudes…</div>';
@@ -262,23 +283,47 @@ function clientDetails(id){
  ].map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]??"—")+'</strong></div>').join("")+'</div></div><div class="modalfoot"><button class="secondary" id="closeDetails">Cerrar</button></div></div></div>';
  $("closeModal").onclick=closeModal;$("closeDetails").onclick=closeModal;
 }
+let paymentHistoryCache=[],paymentHistoryBusinessId="";
 async function viewRecords(id){
- try{const d=await api("master-client-records",{business_id:id});const c=clientsCache.find(x=>x.id===id);const data=d.records||[];
-  $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><div><strong>Registros operativos</strong><div class="small muted">'+esc(c?.legal_name||"Empresa")+' · Solo lectura</div></div><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="notice">Esta vista es de consulta. El panel maestro no permite modificar estos registros.</div><p>'+data.length+' registros recuperados.</p><button id="exportRecords" class="secondary">Exportar registros (JSON)</button><pre id="recordsPreview" style="white-space:pre-wrap;overflow:auto;max-height:360px;background:#f7f8fa;padding:12px;border-radius:8px;font-size:11px">'+esc(JSON.stringify(data.slice(0,80),null,2))+'</pre></div><div class="modalfoot"><button class="secondary" id="closeRecords">Cerrar</button></div></div></div>';
-  $("closeModal").onclick=closeModal;$("closeRecords").onclick=closeModal;
-  $("exportRecords").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="registros-"+id+".json";a.click();URL.revokeObjectURL(a.href)};
- }catch(e){toast(e.message)}
+ try{const d=await api("master-client-records",{business_id:id});paymentHistoryCache=d.payments||[];paymentHistoryBusinessId=id;renderPaymentHistory()}
+ catch(e){toast(e.message)}
+}
+function renderPaymentHistory(){
+ const c=clientsCache.find(x=>x.id===paymentHistoryBusinessId);const grouped=new Map();
+ paymentHistoryCache.forEach(p=>{const key=p.package_name||"Paquete sin identificar";if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(p)});
+ const groups=[...grouped.entries()].map(([name,items])=>'<section class="panel"><h3>'+esc(name)+'</h3><div class="tablewrap"><table><thead><tr><th>Tipo</th><th>Fecha de validación</th><th>Duración</th><th>Monto</th><th>Método</th><th>Referencia</th><th></th></tr></thead><tbody>'+items.map(p=>'<tr><td>'+ (p.payment_type==="initial"?"Pago inicial":"Membresía")+'</td><td>'+date(p.reviewed_at||p.submitted_at)+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+money(p.amount)+' '+esc(p.currency||"USD")+'</td><td>'+esc(p.payment_method||"—")+'</td><td>'+esc(p.payment_reference||"—")+'</td><td><div class="rowactions"><button class="secondary" data-history-detail="'+esc(p.id)+'">Detalle</button><button data-payment-receipt="'+esc(p.id)+'">Ver recibo</button></div></td></tr>').join("")+'</tbody></table></div></section>').join("");
+ $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal" style="max-width:1050px"><div class="modalhead"><div><strong>Historial de pagos y membresías</strong><div class="small muted">'+esc(c?.legal_name||"Empresa")+' · '+esc(c?.rif||"Sin RIF")+'</div></div><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="notice">Se muestran pagos iniciales y renovaciones aprobadas, agrupados por paquete. El recibo generado aquí es un comprobante interno y no sustituye una factura fiscal.</div>'+(groups||'<div class="empty">Este cliente todavía no tiene pagos aprobados registrados.</div>')+'</div><div class="modalfoot"><button class="secondary" id="closeRecords">Cerrar</button></div></div></div>';
+ $("closeModal").onclick=closeModal;$("closeRecords").onclick=closeModal;
+ $("modalRoot").querySelectorAll("[data-history-detail]").forEach(b=>b.onclick=()=>openPaymentHistoryDetail(b.dataset.historyDetail));
+ $("modalRoot").querySelectorAll("[data-payment-receipt]").forEach(b=>b.onclick=()=>printPaymentReceipt(b.dataset.paymentReceipt));
+}
+function paymentDetailPairs(p){
+ const d=p.payment_details&&typeof p.payment_details==="object"?p.payment_details:{};
+ const base=[["Tipo de pago",p.payment_type==="initial"?"Pago inicial":"Membresía"],["Paquete",p.package_name],["Monto",String(p.amount??"—")+" "+(p.currency||"USD")],["Duración",String(p.duration_days??"—")+" días"],["Método",p.payment_method],["Referencia",p.payment_reference],["Fecha de reporte",p.submitted_at?new Date(p.submitted_at).toLocaleString("es-VE"):"—"],["Fecha de validación",p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"—"]];
+ const extras=Object.entries(d).filter(([k,v])=>v!==null&&v!==undefined&&String(v)!=="").map(([k,v])=>[k.replace(/[_-]/g," "),typeof v==="object"?JSON.stringify(v):String(v)]);
+ return [...base,...extras.filter(([k])=>!base.some(x=>x[0].toLowerCase()===k.toLowerCase()))];
+}
+function openPaymentHistoryDetail(id){
+ const p=paymentHistoryCache.find(x=>x.id===id);if(!p)return;
+ $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><strong>Detalle del pago reportado</strong><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="detailgrid">'+paymentDetailPairs(p).map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><strong>'+esc(x[1]??"—")+'</strong></div>').join("")+'</div></div><div class="modalfoot"><button class="secondary" id="backPaymentHistory">Volver al historial</button></div></div></div>';
+ $("closeModal").onclick=()=>renderPaymentHistory();$("backPaymentHistory").onclick=()=>renderPaymentHistory();
+}
+function printPaymentReceipt(id){
+ const p=paymentHistoryCache.find(x=>x.id===id),c=clientsCache.find(x=>x.id===paymentHistoryBusinessId);if(!p)return;
+ const pairs=paymentDetailPairs(p).map(x=>'<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1]??"—")+'</td></tr>').join("");
+ const w=window.open("","_blank","width=760,height=820");if(!w){toast("El navegador bloqueó la ventana del recibo.");return}
+ w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de pago</title><style>body{font:14px Arial,sans-serif;color:#18202b;margin:32px}h1{font-size:22px}small{color:#667085}.tag{border:1px solid #b8c4d3;padding:8px;margin:16px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #ddd;padding:9px}th{width:34%}.foot{margin-top:26px;font-size:12px;color:#555}</style></head><body><h1>Gestiona Tu Desk</h1><h2>Comprobante interno de pago</h2><div class="tag">Documento de control interno. No constituye factura fiscal ni sustituye el documento fiscal correspondiente.</div><p><b>Comprobante:</b> GTD-'+esc(p.id.slice(0,8).toUpperCase())+'</p><p><b>Cliente:</b> '+esc(c?.legal_name||"—")+'</p><p><b>RIF:</b> '+esc(c?.rif||"—")+'</p><table>'+pairs+'</table><p class="foot">Emitido desde el panel administrativo de Gestiona Tu Desk. Para efectos fiscales, solicite la factura correspondiente.</p><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.close();
 }
 function clientActions(id){
  const c=clientsCache.find(x=>x.id===id);if(!c)return;
  const actions=[];
- if(c.membership_status==="active")actions.push(["suspend_membership","Suspender membresía"]);
  if(c.membership_status==="suspended")actions.push(["reactivate_membership","Reactivar membresía"]);
  if(!c.access_blocked)actions.push(["block_access","Bloquear acceso"]);
  else actions.push(["unblock_access","Desbloquear acceso"]);
  $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal" style="max-width:480px"><div class="modalhead"><strong>Administrar '+esc(c.legal_name)+'</strong><button class="x" id="closeModal">✕</button></div><div class="modalbody"><p class="muted">Estas acciones quedarán registradas en la auditoría.</p><div class="field"><label for="actionReason">Motivo (opcional)</label><textarea id="actionReason" style="min-height:75px"></textarea></div><div class="client-actions">'+actions.map(a=>'<button class="secondary" data-op="'+a[0]+'">'+a[1]+'</button>').join("")+'</div></div><div class="modalfoot"><button class="secondary" id="closeActions">Cerrar</button></div></div></div>';
  $("closeModal").onclick=closeModal;$("closeActions").onclick=closeModal;
- $("modalRoot").querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api("master-client-action",{business_id:id,operation:b.dataset.op,reason:$("actionReason").value});closeModal();toast("Acción aplicada.");await loadClients();await loadAudit()}catch(e){b.disabled=false;toast(e.message)}});
+ $("modalRoot").querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const op=b.dataset.op,label=b.textContent.trim();if(!confirm("¿Confirmas la acción: "+label+" para "+c.legal_name+"?"))return;b.disabled=true;try{await api("master-client-action",{business_id:id,operation:op,reason:$("actionReason").value});closeModal();toast("Acción aplicada.");await loadClients();await loadAudit()}catch(e){b.disabled=false;toast(e.message)}});
 }
 let paymentDraft={};
 const paymentEditing={};
@@ -456,6 +501,9 @@ $("paymentCategories").addEventListener("click",async e=>{
 });
 
 $("refreshOverview").onclick=loadOverview;
+$("overviewFilters").addEventListener("click",e=>{const b=e.target.closest("[data-overview-period]");if(!b)return;overviewPeriod=b.dataset.overviewPeriod;overviewMonth="";$("overviewMonth").value="";loadOverview()});
+$("overviewMonth").addEventListener("change",e=>{if(!e.target.value)return;overviewPeriod="previous";overviewMonth=e.target.value;loadOverview()});
+$("expiringClientsTable").addEventListener("click",()=>{});
 $("refreshPackages").onclick=loadPackages;$("addPackage").onclick=()=>openPackageEditor(null);
 $("packagesTable").addEventListener("click",e=>{const edit=e.target.closest("[data-package-edit]"),status=e.target.closest("[data-package-status]");if(edit){const p=packagesCache.find(x=>x.id===edit.dataset.packageEdit);if(p)openPackageEditor(p)}if(status)changePackageStatus(status.dataset.packageStatus,status.dataset.active==="true")});
 $("refreshSupport").onclick=loadSupport;
