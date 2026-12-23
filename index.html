@@ -567,8 +567,11 @@ async function enableSupportNotifications(){
  finally{btn.disabled=false}
 }
 async function refreshPushButton(){
- if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
- try{const reg=await navigator.serviceWorker.ready;if(await reg.pushManager.getSubscription())$("enableSupportNotifications").textContent="Notificaciones push activas"}catch(e){}
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!accessToken)return;
+ try{
+  const reg=await navigator.serviceWorker.ready,subscription=await reg.pushManager.getSubscription();
+  if(subscription){await api("master-push-subscribe",{subscription:subscription.toJSON()});$("enableSupportNotifications").textContent="Notificaciones push activas"}
+ }catch(e){console.warn("No se pudo sincronizar la suscripción push:",e.message)}
 }
 async function notifySupportTicket(ticket,bodyText){
  const title="Nuevo ticket de soporte",body=bodyText||((ticket.requester_name||"Un cliente")+" · "+(ticket.subject||"Solicitud de soporte"));
