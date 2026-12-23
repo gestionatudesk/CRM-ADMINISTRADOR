@@ -102,6 +102,8 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
     <button data-view="support">▣ Soporte técnico</button>
     <button data-view="audit">☷ Historial de acciones</button>
     <button data-view="devices">▣ Dispositivos</button>
+    <button data-view="account">◉ Mi cuenta</button>
+    <button data-view="master-users">♙ Usuarios maestros</button>
    </nav>
    <main class="content">
     <section id="view-overview">
@@ -163,6 +165,41 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
      <div class="heading"><h1>Historial de acciones</h1><button class="secondary" id="refreshAudit">Actualizar</button></div>
      <div class="panel" id="auditTable"><div class="empty">Cargando historial…</div></div>
     </section>
+    <section id="view-account" class="hidden">
+     <div class="heading"><h1>Mi cuenta</h1><button class="secondary" id="reloadMasterAccount">Recargar datos</button></div>
+     <div class="notice">Estos datos corresponden al usuario con el que iniciaste sesión. Cada integrante debe utilizar su propia cuenta.</div>
+     <form id="masterAccountForm" class="panel" style="max-width:760px">
+      <div class="detailgrid">
+       <div class="field"><label for="accountFullName">Nombre completo</label><input id="accountFullName" required maxlength="120"></div>
+       <div class="field"><label for="accountUsername">Nombre de usuario</label><input id="accountUsername" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._-]+" autocomplete="username"></div>
+       <div class="field"><label for="accountEmail">Correo electrónico</label><input id="accountEmail" type="email" required maxlength="254"></div>
+       <div class="field"><label for="accountPhone">Teléfono</label><input id="accountPhone" required maxlength="32"></div>
+      </div>
+      <div class="notice">Para cambiar la contraseña, completa los dos campos siguientes. Si los dejas vacíos, se conservará la actual.</div>
+      <div class="detailgrid">
+       <div class="field"><label for="accountPassword">Nueva contraseña</label><input id="accountPassword" type="password" minlength="10" autocomplete="new-password"></div>
+       <div class="field"><label for="accountPasswordConfirm">Repetir nueva contraseña</label><input id="accountPasswordConfirm" type="password" minlength="10" autocomplete="new-password"></div>
+      </div>
+      <button type="submit" id="saveMasterAccount">Guardar cambios</button><div id="masterAccountMessage" class="small muted" style="margin-top:10px"></div>
+     </form>
+    </section>
+    <section id="view-master-users" class="hidden">
+     <div class="heading"><h1>Usuarios maestros</h1><button class="secondary" id="refreshMasterUsers">Actualizar lista</button></div>
+     <div class="notice">Todos los usuarios creados aquí tendrán las mismas funciones del panel. Cada persona debe tener su propio usuario y contraseña para identificar sus acciones en el historial.</div>
+     <form id="createMasterUserForm" class="panel" style="margin-bottom:16px">
+      <h2>Crear nuevo usuario</h2>
+      <div class="detailgrid">
+       <div class="field"><label for="newMasterName">Nombre completo</label><input id="newMasterName" required maxlength="120"></div>
+       <div class="field"><label for="newMasterUsername">Nombre de usuario</label><input id="newMasterUsername" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._-]+" autocomplete="off"></div>
+       <div class="field"><label for="newMasterEmail">Correo electrónico</label><input id="newMasterEmail" type="email" required maxlength="254"></div>
+       <div class="field"><label for="newMasterPhone">Teléfono</label><input id="newMasterPhone" required maxlength="32"></div>
+       <div class="field"><label for="newMasterPassword">Contraseña inicial</label><input id="newMasterPassword" type="password" required minlength="10" autocomplete="new-password"></div>
+       <div class="field"><label for="newMasterPasswordConfirm">Repetir contraseña</label><input id="newMasterPasswordConfirm" type="password" required minlength="10" autocomplete="new-password"></div>
+      </div>
+      <button type="submit" id="createMasterUserBtn">Crear usuario</button><div id="createMasterUserMessage" class="small muted" style="margin-top:10px"></div>
+     </form>
+     <div class="panel"><h2>Usuarios registrados</h2><div id="masterUsersTable"><div class="empty">Cargando usuarios…</div></div></div>
+    </section>
    </main>
   </div>
   <div class="footer">Gestionatudesk · Panel de administración central · Entorno de pruebas</div>
@@ -217,8 +254,8 @@ function showLogin(){ $("appScreen").classList.add("hidden");$("loginScreen").cl
 function setView(view){
  activeView=view;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- ["overview","pending","renewals","clients","payments","packages","support","audit","devices"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
- if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="renewals")loadMembershipPayments();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="packages")loadPackages();if(view==="support")loadSupport();if(view==="audit")loadAudit();if(view==="devices")loadDevices();
+ ["overview","pending","renewals","clients","payments","packages","support","audit","devices","account","master-users"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+ if(view==="overview")loadOverview();if(view==="pending")loadPending();if(view==="renewals")loadMembershipPayments();if(view==="clients")loadClients();if(view==="payments")loadPaymentSettings();if(view==="packages")loadPackages();if(view==="support")loadSupport();if(view==="audit")loadAudit();if(view==="devices")loadDevices();if(view==="account")loadMasterAccount();if(view==="master-users")loadMasterUsers();
 }
 function pill(status){
  const map={active:["Activa","good"],expired:["Vencida","bad"],suspended:["Suspendida","warn"],blocked:["Bloqueada","bad"],pending:["Pendiente","warn"]};
@@ -622,6 +659,65 @@ async function loadAudit(){
    '</tbody></table></div>';
  }catch(e){$("auditTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
+
+async function loadMasterAccount(){
+ $("masterAccountMessage").textContent="Cargando datos…";
+ try{
+  const d=await api("master-account-get");const p=d.profile||{};
+  $("accountFullName").value=p.full_name||"";$("accountUsername").value=p.username||"";
+  $("accountEmail").value=p.email||"";$("accountPhone").value=p.phone||"";
+  $("accountPassword").value="";$("accountPasswordConfirm").value="";
+  $("masterAccountMessage").textContent="";
+ }catch(e){$("masterAccountMessage").textContent=e.message}
+}
+$("masterAccountForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const password=$("accountPassword").value,confirm=$("accountPasswordConfirm").value;
+ if(password&&password.length<10){toast("La contraseña debe tener al menos 10 caracteres.");return}
+ if(password!==confirm){toast("Las contraseñas no coinciden.");return}
+ $("saveMasterAccount").disabled=true;$("masterAccountMessage").textContent="Guardando cambios…";
+ try{
+  const d=await api("master-account-update",{full_name:$("accountFullName").value.trim(),username:$("accountUsername").value.trim(),email:$("accountEmail").value.trim(),phone:$("accountPhone").value.trim(),password});
+  currentUser=d.profile;$("masterLabel").textContent=d.profile.full_name||d.profile.username;
+  $("accountPassword").value="";$("accountPasswordConfirm").value="";
+  $("masterAccountMessage").textContent=d.email_confirmation_required?"Datos guardados. Debes confirmar el cambio de correo desde el mensaje enviado al nuevo correo.":"Datos actualizados correctamente.";
+  toast("Datos de la cuenta actualizados.");
+ }catch(err){$("masterAccountMessage").textContent=err.message}
+ finally{$("saveMasterAccount").disabled=false}
+});
+$("reloadMasterAccount").onclick=loadMasterAccount;
+async function loadMasterUsers(){
+ $("masterUsersTable").innerHTML='<div class="empty">Cargando usuarios…</div>';
+ try{
+  const d=await api("master-user-list");const users=d.users||[];
+  if(!users.length){$("masterUsersTable").innerHTML='<div class="empty">No hay usuarios registrados.</div>';return}
+  $("masterUsersTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>'+
+   users.map(u=>'<tr><td>'+esc(u.full_name)+'</td><td>'+esc(u.username)+'</td><td>'+esc(u.email)+'</td><td>'+esc(u.phone)+'</td><td><span class="pill '+(u.is_active?'good':'bad')+'">'+(u.is_active?'Activo':'Desactivado')+'</span></td><td><div class="rowactions">'+(u.user_id===currentUser?.user_id?'<span class="small muted">Cuenta actual</span>':'<button class="'+(u.is_active?'danger':'success')+'" data-master-user-toggle="'+esc(u.user_id)+'" data-active="'+String(u.is_active)+'">'+(u.is_active?'Desactivar':'Activar')+'</button>')+'</div></td></tr>').join("")+
+   '</tbody></table></div>';
+  $("masterUsersTable").querySelectorAll("[data-master-user-toggle]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.masterUserToggle,active=b.dataset.active==="true";
+   if(!confirm((active?"¿Desactivar":"¿Activar")+" este usuario?"+(active?" Se cerrarán sus sesiones y perderá el acceso.":"")))return;
+   b.disabled=true;
+   try{await api("master-user-status",{user_id:id,is_active:!active});toast(active?"Usuario desactivado.":"Usuario activado.");await loadMasterUsers()}
+   catch(e){toast(e.message);b.disabled=false}
+  });
+ }catch(e){$("masterUsersTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+$("refreshMasterUsers").onclick=loadMasterUsers;
+$("createMasterUserForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const password=$("newMasterPassword").value,confirm=$("newMasterPasswordConfirm").value;
+ if(password.length<10){toast("La contraseña debe tener al menos 10 caracteres.");return}
+ if(password!==confirm){toast("Las contraseñas no coinciden.");return}
+ const btn=$("createMasterUserBtn");btn.disabled=true;$("createMasterUserMessage").textContent="Creando usuario…";
+ try{
+  await api("master-user-create",{full_name:$("newMasterName").value.trim(),username:$("newMasterUsername").value.trim(),email:$("newMasterEmail").value.trim(),phone:$("newMasterPhone").value.trim(),password});
+  $("createMasterUserForm").reset();$("createMasterUserMessage").textContent="Usuario creado. Entrégale sus credenciales por un canal seguro.";
+  toast("Usuario maestro creado correctamente.");await loadMasterUsers();
+ }catch(err){$("createMasterUserMessage").textContent=err.message}
+ finally{btn.disabled=false}
+});
+
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("loginBtn").disabled=true;$("loginError").textContent="";
  try{
@@ -676,7 +772,7 @@ window.addEventListener("popstate",()=>{if(!$("modalRoot").innerHTML)return;clos
 
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "packages":loadPackages();break;case "support":loadSupport();break;case "renewals":loadMembershipPayments();break;case "audit":loadAudit();break;case "devices":loadDevices();break;}},30000);
+setInterval(()=>{if(!accessToken)return;switch(activeView){case "overview":loadOverview();break;case "pending":loadPending();break;case "clients":loadClients();break;case "payments":loadPaymentSettings();break;case "packages":loadPackages();break;case "support":loadSupport();break;case "renewals":loadMembershipPayments();break;case "audit":loadAudit();break;case "devices":loadDevices();break;case "master-users":loadMasterUsers();break;}},30000);
 if(accessToken){registerMasterDevice().then(()=>api("get-context")).then(ctx=>{if(ctx.isMaster){currentUser=ctx.profile;$("masterLabel").textContent=ctx.profile.full_name||ctx.profile.username;showApp();setView("overview");refreshPushButton()}else{accessToken="";sessionStorage.removeItem("gtd_master_token")}}).catch(err=>{accessToken="";sessionStorage.removeItem("gtd_master_token");showLogin();$("loginError").textContent=err.message})}
 })();
 </script>
