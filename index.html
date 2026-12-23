@@ -236,7 +236,7 @@ async function loadPending(){
   const d=await api("master-pending");pendingCache=d.requests||[];
   if(!pendingCache.length){$("pendingTable").innerHTML='<div class="empty">No hay pagos iniciales pendientes de validación.</div>';return}
   let rows=pendingCache.map(r=>'<tr><td>'+date(r.payment_submitted_at||r.created_at)+'</td><td><strong>'+esc(r.business?.legal_name||"Empresa sin razón social")+'</strong><div class="muted small">'+esc(r.business?.trade_name||"")+'</div></td><td>'+esc(r.repository_name||"—")+'</td><td>'+money(r.initial_amount)+'</td><td>'+esc(r.payment_method||"—")+'</td><td>'+esc(r.payment_reference||"—")+'</td><td><button data-payment="'+esc(r.id)+'">Ver pago</button></td></tr>').join("");
-  $("pendingTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha de reporte</th><th>Empresa</th><th>Repositorio</th><th>Monto</th><th>Método</th><th>Referencia</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  $("pendingTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha de reporte</th><th>Empresa</th><th>Repositorio</th><th>Monto</th><th>Tipo de pago</th><th>Referencia</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   $("pendingTable").querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>openPayment(b.dataset.payment)));
  }catch(e){$("pendingTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
@@ -288,10 +288,18 @@ async function viewRecords(id){
  try{const d=await api("master-client-records",{business_id:id});paymentHistoryCache=d.payments||[];paymentHistoryBusinessId=id;renderPaymentHistory()}
  catch(e){toast(e.message)}
 }
+function paymentMethodLabel(p){
+ const d=p.payment_details&&typeof p.payment_details==="object"?p.payment_details:{};
+ const raw=String(p.payment_method||d.method||d.payment_method||d.type||"").trim();
+ if(!raw)return "No indicado";
+ const key=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_-]+/g," ").trim();
+ const known={transfer:"Cuenta bancaria · transferencia","bank transfer":"Cuenta bancaria · transferencia","transferencia bancaria":"Cuenta bancaria · transferencia","cuenta bancaria":"Cuenta bancaria",mobile:"Pago móvil","pago movil":"Pago móvil",binance:"Binance",zelle:"Zelle"};
+ return known[key]||raw;
+}
 function renderPaymentHistory(){
  const c=clientsCache.find(x=>x.id===paymentHistoryBusinessId);const grouped=new Map();
  paymentHistoryCache.forEach(p=>{const key=p.package_name||"Paquete sin identificar";if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(p)});
- const groups=[...grouped.entries()].map(([name,items])=>'<section class="panel"><h3>'+esc(name)+'</h3><div class="tablewrap"><table><thead><tr><th>Tipo</th><th>Fecha de validación</th><th>Duración</th><th>Monto</th><th>Método</th><th>Referencia</th><th></th></tr></thead><tbody>'+items.map(p=>'<tr><td>'+ (p.payment_type==="initial"?"Pago inicial":"Membresía")+'</td><td>'+date(p.reviewed_at||p.submitted_at)+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+money(p.amount)+' '+esc(p.currency||"USD")+'</td><td>'+esc(p.payment_method||"—")+'</td><td>'+esc(p.payment_reference||"—")+'</td><td><div class="rowactions"><button class="secondary" data-history-detail="'+esc(p.id)+'">Detalle</button><button data-payment-receipt="'+esc(p.id)+'">Ver recibo</button></div></td></tr>').join("")+'</tbody></table></div></section>').join("");
+ const groups=[...grouped.entries()].map(([name,items])=>'<section class="panel"><h3>'+esc(name)+'</h3><div class="tablewrap"><table><thead><tr><th>Tipo</th><th>Fecha de validación</th><th>Duración</th><th>Monto</th><th>Tipo de pago</th><th>Referencia</th><th></th></tr></thead><tbody>'+items.map(p=>'<tr><td>'+ (p.payment_type==="initial"?"Pago inicial":"Membresía")+'</td><td>'+date(p.reviewed_at||p.submitted_at)+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+money(p.amount)+' '+esc(p.currency||"USD")+'</td><td>'+esc(paymentMethodLabel(p))+'</td><td>'+esc(p.payment_reference||"—")+'</td><td><div class="rowactions"><button class="secondary" data-history-detail="'+esc(p.id)+'">Detalle</button><button data-payment-receipt="'+esc(p.id)+'">Ver recibo</button></div></td></tr>').join("")+'</tbody></table></div></section>').join("");
  $("modalRoot").innerHTML='<div class="modalback" id="modalBack"><div class="modal" style="max-width:1050px"><div class="modalhead"><div><strong>Historial de pagos y membresías</strong><div class="small muted">'+esc(c?.legal_name||"Empresa")+' · '+esc(c?.rif||"Sin RIF")+'</div></div><button class="x" id="closeModal">✕</button></div><div class="modalbody"><div class="notice">Se muestran pagos iniciales y renovaciones aprobadas, agrupados por paquete. El recibo generado aquí es un comprobante interno y no sustituye una factura fiscal.</div>'+(groups||'<div class="empty">Este cliente todavía no tiene pagos aprobados registrados.</div>')+'</div><div class="modalfoot"><button class="secondary" id="closeRecords">Cerrar</button></div></div></div>';
  $("closeModal").onclick=closeModal;$("closeRecords").onclick=closeModal;
  $("modalRoot").querySelectorAll("[data-history-detail]").forEach(b=>b.onclick=()=>openPaymentHistoryDetail(b.dataset.historyDetail));
@@ -299,8 +307,8 @@ function renderPaymentHistory(){
 }
 function paymentDetailPairs(p){
  const d=p.payment_details&&typeof p.payment_details==="object"?p.payment_details:{};
- const base=[["Tipo de pago",p.payment_type==="initial"?"Pago inicial":"Membresía"],["Paquete",p.package_name],["Monto",String(p.amount??"—")+" "+(p.currency||"USD")],["Duración",String(p.duration_days??"—")+" días"],["Método",p.payment_method],["Referencia",p.payment_reference],["Fecha de reporte",p.submitted_at?new Date(p.submitted_at).toLocaleString("es-VE"):"—"],["Fecha de validación",p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"—"]];
- const aliases={method:"Método",reference:"Referencia",currency:"Moneda",amount:"Monto",destination:"Destino"};
+ const base=[["Tipo de pago",p.payment_type==="initial"?"Pago inicial":"Membresía"],["Paquete",p.package_name],["Monto",String(p.amount??"—")+" "+(p.currency||"USD")],["Duración",String(p.duration_days??"—")+" días"],["Tipo de pago utilizado",paymentMethodLabel(p)],["Referencia",p.payment_reference],["Fecha de reporte",p.submitted_at?new Date(p.submitted_at).toLocaleString("es-VE"):"—"],["Fecha de validación",p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"—"]];
+ const aliases={method:"Tipo de pago utilizado",payment_method:"Tipo de pago utilizado",type:"Tipo de pago utilizado",reference:"Referencia",currency:"Moneda",amount:"Monto",destination:"Destino"};
  const extras=Object.entries(d).filter(([k,v])=>v!==null&&v!==undefined&&String(v)!=="").map(([k,v])=>[aliases[k]||k.replace(/[_-]/g," "),typeof v==="object"?JSON.stringify(v):String(v)]);
  return [...base,...extras.filter(([k])=>!base.some(x=>x[0].toLowerCase()===k.toLowerCase()))];
 }
@@ -449,7 +457,7 @@ async function loadMembershipPayments(){
  try{
   const d=await api("master-membership-payments");const rows=(d.payments||[]).filter(p=>p.status==="pending_review");
   if(!rows.length){$("renewalPaymentsTable").innerHTML='<div class="empty">No hay renovaciones pendientes de validación.</div>';return}
-  $("renewalPaymentsTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>RIF</th><th>Paquete</th><th>Duración</th><th>Monto</th><th>Método</th><th>Referencia</th><th></th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+date(p.submitted_at)+'</td><td>'+esc(p.business?.legal_name||"—")+'</td><td>'+esc(p.business?.rif||"—")+'</td><td>'+esc(p.package_name||"—")+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+money(p.amount)+'</td><td>'+esc(p.payment_method)+'</td><td>'+esc(p.payment_reference)+'</td><td><button data-renewal-payment="'+esc(p.id)+'">Revisar</button></td></tr>').join("")+'</tbody></table></div>';
+  $("renewalPaymentsTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Empresa</th><th>RIF</th><th>Paquete</th><th>Duración</th><th>Monto</th><th>Tipo de pago</th><th>Referencia</th><th></th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+date(p.submitted_at)+'</td><td>'+esc(p.business?.legal_name||"—")+'</td><td>'+esc(p.business?.rif||"—")+'</td><td>'+esc(p.package_name||"—")+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+money(p.amount)+'</td><td>'+esc(p.payment_method)+'</td><td>'+esc(p.payment_reference)+'</td><td><button data-renewal-payment="'+esc(p.id)+'">Revisar</button></td></tr>').join("")+'</tbody></table></div>';
  }catch(e){$("renewalPaymentsTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
 async function openRenewalPayment(id){
