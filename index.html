@@ -491,11 +491,34 @@ async function reviewMembershipPayment(p,approve){
  catch(e){toast(e.message)}
 }
 
+function auditActionName(action){
+ const names={block_access:"Bloqueo de acceso",unblock_access:"Reactivación de acceso",support_ticket_updated:"Actualización de ticket de soporte",payment_settings_updated:"Actualización de métodos de pago",membership_package_created:"Creación de paquete",membership_package_updated:"Edición de paquete",membership_package_activated:"Activación de paquete",membership_package_deactivated:"Desactivación de paquete",membership_renewal_payment_approved:"Renovación aprobada",membership_renewal_payment_rejected:"Renovación rechazada",master_viewed_business_records:"Consulta de datos del negocio",master_viewed_payment_history:"Consulta del historial de pagos"};
+ return names[action]||String(action||"Acción").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+}
+function auditDetailsText(details){
+ const d=details&&typeof details==="object"?details:{};
+ const parts=[];
+ const labels={reason:"Motivo",status:"Estado",replied:"Respondió",ticket_id:"Ticket",payments_count:"Pagos consultados",records_count:"Registros consultados",package_id:"Paquete",name:"Nombre",is_initial:"Paquete inicial",duration_days:"Días acreditados",payment_id:"Pago",business_id:"Empresa"};
+ for(const [k,v] of Object.entries(d)){
+  if(v===null||v===undefined||v==="")continue;
+  let value=v;
+  if(k==="status")value=({open:"Recibido",attended:"Atendido",closed:"Cerrado",active:"Activo",inactive:"Inactivo"})[v]||v;
+  if(k==="replied")value=v?"Sí":"No";
+  if(k==="is_initial")value=v?"Sí":"No";
+  if(k==="reason"&&String(v).trim()==="")continue;
+  parts.push((labels[k]||k.replace(/_/g," "))+": "+String(value));
+ }
+ return parts.join(" · ")||"Sin detalles adicionales";
+}
 async function loadAudit(){
  $("auditTable").innerHTML='<div class="empty">Cargando historial…</div>';
- try{const d=await api("master-audit");const events=d.events||[];if(!events.length){$("auditTable").innerHTML='<div class="empty">Todavía no hay acciones registradas.</div>';return}
- $("auditTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Empresa</th><th>Repositorio</th><th>Detalles</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+date(e.created_at)+'</td><td>'+esc(e.action)+'</td><td>'+esc(clientsCache.find(c=>c.id===e.business_id)?.legal_name||e.business_id||"—")+'</td><td>'+esc(e.installation_id||"—")+'</td><td>'+esc(JSON.stringify(e.details||{}))+'</td></tr>').join("")+'</tbody></table></div>'}
- catch(e){$("auditTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ try{
+  const d=await api("master-audit");const events=d.events||[];
+  if(!events.length){$("auditTable").innerHTML='<div class="empty">Todavía no hay acciones registradas.</div>';return}
+  $("auditTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Empresa</th><th>Repositorio</th><th>Detalles</th></tr></thead><tbody>'+
+   events.map(e=>'<tr><td>'+date(e.created_at)+'</td><td>'+esc(auditActionName(e.action))+'</td><td>'+esc(clientsCache.find(c=>c.id===e.business_id)?.legal_name||e.business_name||"—")+'</td><td>'+esc(e.repository_name||"—")+'</td><td>'+esc(auditDetailsText(e.details))+'</td></tr>').join("")+
+   '</tbody></table></div>';
+ }catch(e){$("auditTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("loginBtn").disabled=true;$("loginError").textContent="";
