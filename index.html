@@ -305,9 +305,19 @@ function renderPaymentHistory(){
  $("modalRoot").querySelectorAll("[data-history-detail]").forEach(b=>b.onclick=()=>openPaymentHistoryDetail(b.dataset.historyDetail));
  $("modalRoot").querySelectorAll("[data-payment-receipt]").forEach(b=>b.onclick=()=>printPaymentReceipt(b.dataset.paymentReceipt));
 }
+function paymentAmountInfo(p){
+ const d=p.payment_details&&typeof p.payment_details==="object"?p.payment_details:{};
+ const method=paymentMethodLabel(p).toLowerCase();
+ const localPayment=method.includes("transfer")||method.includes("bancaria")||method.includes("pago móvil")||method.includes("pago movil");
+ const usdValue=p.amount,usdCurrency=p.currency||"USD";
+ const bsValue=d.paidAmount??d.paid_amount??d.amount_bs??d.amountBs??d.amount_ves??d.amountVes??(String(d.currency||"").toLowerCase().startsWith("bs")?d.amount:null);
+ const fmt=(value,currency)=>{const n=Number(value);return Number.isFinite(n)?n.toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency:String(value)+" "+currency};
+ return {localPayment,usd:usdValue!==null&&usdValue!==undefined?fmt(usdValue,usdCurrency):"No registrado",bs:bsValue!==null&&bsValue!==undefined&&String(bsValue)!==""?fmt(bsValue,"Bs"):"No registrado"};
+}
 function paymentDetailPairs(p){
  const d=p.payment_details&&typeof p.payment_details==="object"?p.payment_details:{};
- const base=[["Tipo de pago",p.payment_type==="initial"?"Pago inicial":"Membresía"],["Paquete",p.package_name],["Monto",String(p.amount??"—")+" "+(p.currency||"USD")],["Duración",String(p.duration_days??"—")+" días"],["Tipo de pago utilizado",paymentMethodLabel(p)],["Referencia",p.payment_reference],["Fecha de reporte",p.submitted_at?new Date(p.submitted_at).toLocaleString("es-VE"):"—"],["Fecha de validación",p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"—"]];
+ const amounts=paymentAmountInfo(p);
+ const base=[["Tipo de pago",p.payment_type==="initial"?"Pago inicial":"Membresía"],["Paquete",p.package_name],["Monto en divisas",amounts.usd],...(amounts.localPayment?[["Monto pagado en bolívares",amounts.bs]]:[]),["Duración",String(p.duration_days??"—")+" días"],["Tipo de pago utilizado",paymentMethodLabel(p)],["Referencia",p.payment_reference],["Fecha de reporte",p.submitted_at?new Date(p.submitted_at).toLocaleString("es-VE"):"—"],["Fecha de validación",p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"—"]];
  const aliases={method:"Tipo de pago utilizado",payment_method:"Tipo de pago utilizado",type:"Tipo de pago utilizado",reference:"Referencia",currency:"Moneda",amount:"Monto",destination:"Destino"};
  const extras=Object.entries(d).filter(([k,v])=>v!==null&&v!==undefined&&String(v)!=="").map(([k,v])=>[aliases[k]||k.replace(/[_-]/g," "),typeof v==="object"?JSON.stringify(v):String(v)]);
  return [...base,...extras.filter(([k])=>!base.some(x=>x[0].toLowerCase()===k.toLowerCase()))];
@@ -319,9 +329,11 @@ function openPaymentHistoryDetail(id){
 }
 function printPaymentReceipt(id){
  const p=paymentHistoryCache.find(x=>x.id===id),c=clientsCache.find(x=>x.id===paymentHistoryBusinessId);if(!p)return;
+ const amounts=paymentAmountInfo(p);
  const pairs=paymentDetailPairs(p).map(x=>'<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1]??"—")+'</td></tr>').join("");
+ const totalHtml='<section class="receipt-total"><h3>Total del pago</h3><p><span>Total en divisas</span><strong>'+esc(amounts.usd)+'</strong></p>'+(amounts.localPayment?'<p><span>Total pagado en bolívares</span><strong>'+esc(amounts.bs)+'</strong></p>':'')+'</section>';
  const w=window.open("","_blank","width=760,height=820");if(!w){toast("El navegador bloqueó la ventana del recibo.");return}
- w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de pago</title><style>body{font:14px Arial,sans-serif;color:#18202b;margin:32px}h1{font-size:22px}small{color:#667085}.tag{border:1px solid #b8c4d3;padding:8px;margin:16px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #ddd;padding:9px}th{width:34%}.foot{margin-top:26px;font-size:12px;color:#555}</style></head><body><h1>Gestiona Tu Desk</h1><h2>Comprobante interno de pago</h2><div class="tag">Documento de control interno. No constituye factura fiscal ni sustituye el documento fiscal correspondiente.</div><p><b>Comprobante:</b> GTD-'+esc(p.id.slice(0,8).toUpperCase())+'</p><p><b>Cliente:</b> '+esc(c?.legal_name||"—")+'</p><p><b>RIF:</b> '+esc(c?.rif||"—")+'</p><p><b>Correo:</b> '+esc(c?.email||"—")+'</p><p><b>Teléfono:</b> '+esc(c?.phone||"—")+'</p><p><b>Dirección:</b> '+esc(c?.address||"—")+'</p><table>'+pairs+'</table><p class="foot">Emitido desde el panel administrativo de Gestiona Tu Desk. Para efectos fiscales, solicite la factura correspondiente.</p><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de pago</title><style>body{font:14px Arial,sans-serif;color:#18202b;margin:32px}h1{font-size:22px}small{color:#667085}.tag{border:1px solid #b8c4d3;padding:8px;margin:16px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #ddd;padding:9px}th{width:34%}.receipt-total{margin:22px 0 0 auto;padding:14px 16px;border:2px solid #18202b;border-radius:8px;max-width:360px}.receipt-total h3{margin:0 0 10px}.receipt-total p{display:flex;justify-content:space-between;gap:16px;margin:7px 0}.receipt-total strong{text-align:right}.foot{margin-top:26px;font-size:12px;color:#555}</style></head><body><h1>Gestiona Tu Desk</h1><h2>Comprobante interno de pago</h2><div class="tag">Documento de control interno. No constituye factura fiscal ni sustituye el documento fiscal correspondiente.</div><p><b>Comprobante:</b> GTD-'+esc(p.id.slice(0,8).toUpperCase())+'</p><p><b>Cliente:</b> '+esc(c?.legal_name||"—")+'</p><p><b>RIF:</b> '+esc(c?.rif||"—")+'</p><p><b>Correo:</b> '+esc(c?.email||"—")+'</p><p><b>Teléfono:</b> '+esc(c?.phone||"—")+'</p><p><b>Dirección:</b> '+esc(c?.address||"—")+'</p><table>'+pairs+'</table>'+totalHtml+'<p class="foot">Emitido desde el panel administrativo de Gestiona Tu Desk. Para efectos fiscales, solicite la factura correspondiente.</p><script>window.onload=()=>window.print()<\/script></body></html>');
  w.document.close();
 }
 function clientActions(id){
