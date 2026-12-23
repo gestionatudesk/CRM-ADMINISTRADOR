@@ -583,16 +583,16 @@ async function loadDevices(){
    if(!x.revoked_at)g.active.push(x);
   });
   const items=Array.from(groups.values()).map(g=>{
-   const current=g.active.find(x=>x.session_id===deviceSessionId);
+   const current=g.active.find(x=>x.session_id===deviceSessionId&&x.user_id===currentUser?.user_id);
    const target=current||g.active.sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0))[0]||g.latest;
    return {...g.latest,first_seen_at:g.first,last_seen_at:g.last,group_count:g.count,revoked_at:g.active.length?null:g.latest.revoked_at,session_id:target.session_id,group_current:!!current,group_active:g.active.length>0};
   }).sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0));
-  $("devicesTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Dispositivo / grupo</th><th>Navegador</th><th>Dirección IP</th><th>Primer acceso</th><th>Última actividad</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+
-   items.map(x=>'<tr><td><strong>'+esc(x.device_name)+'</strong><div class="muted small">'+esc(x.operating_system)+' · '+esc(x.device_type)+(x.group_count>1?' · '+x.group_count+' sesiones agrupadas':'')+'</div></td><td>'+esc(x.browser)+'</td><td>'+esc(x.ip_address||"No disponible")+'</td><td>'+date(x.first_seen_at)+'</td><td>'+date(x.last_seen_at)+'</td><td>'+(!x.group_active?'<span class="pill bad">Sesiones cerradas</span>':(x.group_current?'<span class="pill good">Este dispositivo</span>':'<span class="pill warn">Activo</span>'))+'</td><td>'+(!x.group_active?"—":x.group_current?'<button class="secondary" disabled>Sesión actual</button>':'<button class="danger" data-revoke-device="'+esc(x.session_id)+'">Cerrar sesión reciente</button>')+'</td></tr>').join("")+
+  $("devicesTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Usuario</th><th>Dispositivo / grupo</th><th>Navegador</th><th>Dirección IP</th><th>Primer acceso</th><th>Última actividad</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+
+   items.map(x=>'<tr><td><strong>'+esc(x.user_name||"Usuario maestro")+"</strong><div class=\"muted small\">"+esc(x.username||"")+"</div></td><td><strong>"+esc(x.device_name)+'</strong><div class="muted small">'+esc(x.operating_system)+' · '+esc(x.device_type)+(x.group_count>1?' · '+x.group_count+' sesiones agrupadas':'')+'</div></td><td>'+esc(x.browser)+'</td><td>'+esc(x.ip_address||"No disponible")+'</td><td>'+date(x.first_seen_at)+'</td><td>'+date(x.last_seen_at)+'</td><td>'+(!x.group_active?'<span class="pill bad">Sesiones cerradas</span>':(x.group_current?'<span class="pill good">Este dispositivo</span>':'<span class="pill warn">Activo</span>'))+'</td><td>'+(!x.group_active?"—":x.group_current?'<button class="secondary" disabled>Sesión actual</button>':'<button class="danger" data-revoke-device="'+esc(x.session_id)+'" data-revoke-user="'+esc(x.user_id)+'">Cerrar sesión reciente</button>')+'</td></tr>').join("")+
    '</tbody></table></div>';
  }catch(e){$("devicesTable").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
 }
-async function revokeDevice(id){if(!confirm("¿Cerrar la sesión de este dispositivo? El usuario tendrá que iniciar sesión nuevamente."))return;try{await api("master-device-revoke",{target_session_id:id});toast("Sesión cerrada en el dispositivo seleccionado.");await loadDevices()}catch(e){toast(e.message)}}
+async function revokeDevice(id,userId){if(!confirm("¿Cerrar la sesión de este dispositivo? El usuario tendrá que iniciar sesión nuevamente."))return;try{await api("master-device-revoke",{target_session_id:id,target_user_id:userId});toast("Sesión cerrada en el dispositivo seleccionado.");await loadDevices()}catch(e){toast(e.message)}}
 function pushKeyBytes(value){
  const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));
  return Uint8Array.from(raw,c=>c.charCodeAt(0));
@@ -752,7 +752,7 @@ $("packagesTable").addEventListener("click",e=>{const edit=e.target.closest("[da
 $("refreshSupport").onclick=loadSupport;
 $("enableSupportNotifications").onclick=enableSupportNotifications;
 $("refreshDevices").onclick=loadDevices;
-$("devicesTable").addEventListener("click",e=>{const b=e.target.closest("[data-revoke-device]");if(b)revokeDevice(b.dataset.revokeDevice)});
+$("devicesTable").addEventListener("click",e=>{const b=e.target.closest("[data-revoke-device]");if(b)revokeDevice(b.dataset.revokeDevice,b.dataset.revokeUser)});
 $("refreshRenewals").onclick=loadMembershipPayments;
 $("renewalPaymentsTable").addEventListener("click",e=>{const b=e.target.closest("[data-renewal-payment]");if(b)openRenewalPayment(b.dataset.renewalPayment)});
 $("supportStatusFilter").onchange=loadSupport;
