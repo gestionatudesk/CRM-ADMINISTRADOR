@@ -318,7 +318,7 @@ function paymentDetailPairs(p){
  const d=p.payment_details&&typeof p.payment_details==="object"?p.payment_details:{};
  const amounts=paymentAmountInfo(p);
  const base=[["Tipo de pago",p.payment_type==="initial"?"Pago inicial":"Membresía"],["Paquete",p.package_name],["Monto en divisas",amounts.usd],...(amounts.localPayment?[["Monto pagado en bolívares",amounts.bs]]:[]),["Duración",String(p.duration_days??"—")+" días"],["Tipo de pago utilizado",paymentMethodLabel(p)],["Referencia",p.payment_reference],["Fecha de reporte",p.submitted_at?new Date(p.submitted_at).toLocaleString("es-VE"):"—"],["Fecha de validación",p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"—"]];
- const aliases={method:"Tipo de pago utilizado",payment_method:"Tipo de pago utilizado",type:"Tipo de pago utilizado",reference:"Referencia",currency:"Moneda",amount:"Monto",destination:"Destino"};
+ const aliases={method:"Tipo de pago utilizado",payment_method:"Tipo de pago utilizado",type:"Tipo de pago utilizado",reference:"Referencia",currency:"Moneda",amount:"Monto en divisas",paidAmount:"Monto pagado en bolívares",paid_amount:"Monto pagado en bolívares",amount_bs:"Monto pagado en bolívares",amountBs:"Monto pagado en bolívares",amount_ves:"Monto pagado en bolívares",amountVes:"Monto pagado en bolívares",destination:"Destino"};
  const extras=Object.entries(d).filter(([k,v])=>v!==null&&v!==undefined&&String(v)!=="").map(([k,v])=>[aliases[k]||k.replace(/[_-]/g," "),typeof v==="object"?JSON.stringify(v):String(v)]);
  return [...base,...extras.filter(([k])=>!base.some(x=>x[0].toLowerCase()===k.toLowerCase()))];
 }
