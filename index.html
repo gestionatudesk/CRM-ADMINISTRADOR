@@ -89,7 +89,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
  <div class="wrap">
   <header class="top">
    <div><div class="brand">Gestiona<span>tu</span>desk</div><div class="muted small">Centro de control de la plataforma</div></div>
-   <div class="topright"><span id="masterLabel" class="small muted"></span><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
+   <div class="topright"><span id="masterLabel" class="small muted"></span><button class="secondary" id="enableSupportNotifications">Activar notificaciones</button><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
   </header>
   <div class="layout">
    <nav class="nav" aria-label="Navegación">
@@ -149,7 +149,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
      <div class="panel" id="packagesTable"><div class="empty">Cargando paquetes…</div></div>
     </section>
     <section id="view-support" class="hidden">
-     <div class="heading"><h1>Soporte técnico</h1><div class="rowactions"><button class="secondary" id="enableSupportNotifications">Activar notificaciones push</button><button class="secondary" id="refreshSupport">Actualizar tickets</button></div></div>
+     <div class="heading"><h1>Soporte técnico</h1><div class="rowactions"><button class="secondary" id="refreshSupport">Actualizar tickets</button></div></div>
      <div class="toolbar"><label for="supportStatusFilter">Estado:</label><select id="supportStatusFilter" style="border:1px solid var(--line);border-radius:9px;padding:10px"><option value="all">Todos</option><option value="open">Recibido</option><option value="attended">Atendido</option><option value="closed">Ticket cerrado</option></select></div>
      <div class="panel" id="supportTable"><div class="empty">Cargando tickets…</div></div>
      <div class="panel hidden" id="supportDetail" style="margin-top:16px"></div>
@@ -543,35 +543,42 @@ function pushKeyBytes(value){
  const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));
  return Uint8Array.from(raw,c=>c.charCodeAt(0));
 }
+async function ensurePushSubscription(requestPermission=false){
+ if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("Este navegador no admite Web Push.");
+ if(!accessToken)throw new Error("Inicia sesión para activar las notificaciones.");
+ let permission=Notification.permission;
+ if(permission!=="granted"&&requestPermission)permission=await Notification.requestPermission();
+ if(permission!=="granted")return {enabled:false,permission};
+ const config=await api("master-push-config");
+ if(!config.public_key)throw new Error("No se pudo obtener la clave pública de notificaciones.");
+ const registration=await navigator.serviceWorker.ready;
+ let subscription=await registration.pushManager.getSubscription();
+ if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(config.public_key)});
+ await api("master-push-subscribe",{subscription:subscription.toJSON()});
+ return {enabled:true,subscription};
+}
 async function enableSupportNotifications(){
  const btn=$("enableSupportNotifications");
- if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
-  toast("Este navegador no admite Web Push. En iPhone, instala primero la app en la pantalla de inicio.");return;
- }
- if(!accessToken){toast("Inicia sesión para activar las notificaciones.");return}
  try{
-  const permissionPromise=Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission();
-  const permission=await permissionPromise;
-  if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}
   btn.disabled=true;btn.textContent="Activando…";
-  const config=await api("master-push-config");
-  if(!config.public_key)throw new Error("No se pudo obtener la clave pública de notificaciones.");
-  const registration=await navigator.serviceWorker.ready;
-  let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(config.public_key)});
-  await api("master-push-subscribe",{subscription:subscription.toJSON()});
+  const result=await ensurePushSubscription(true);
+  if(!result.enabled){btn.textContent="Activar notificaciones";toast("No se concedió permiso para notificaciones.");return}
   await api("master-push-test");
-  btn.textContent="Notificaciones push activas";
-  toast("Este dispositivo quedó registrado y se envió una notificación de prueba.");
- }catch(e){btn.textContent="Activar notificaciones push";toast("No se pudo activar Web Push: "+e.message)}
+  btn.textContent="Notificaciones activas";
+  toast("Este navegador quedó registrado y recibió una solicitud de prueba.");
+ }catch(e){btn.textContent="Activar notificaciones";toast("No se pudo activar Web Push: "+e.message)}
  finally{btn.disabled=false}
 }
 async function refreshPushButton(){
- if(!("serviceWorker" in navigator)||!("PushManager" in window)||!accessToken)return;
+ const btn=$("enableSupportNotifications");
+ if(!btn||!accessToken)return;
+ if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){btn.textContent="Push no disponible";btn.disabled=true;return}
  try{
-  const reg=await navigator.serviceWorker.ready,subscription=await reg.pushManager.getSubscription();
-  if(subscription){await api("master-push-subscribe",{subscription:subscription.toJSON()});$("enableSupportNotifications").textContent="Notificaciones push activas"}
- }catch(e){console.warn("No se pudo sincronizar la suscripción push:",e.message)}
+  const result=await ensurePushSubscription(false);
+  if(result.enabled){btn.textContent="Notificaciones activas";btn.title="Este navegador está registrado para recibir avisos."}
+  else if(result.permission==="denied"){btn.textContent="Notificaciones bloqueadas";btn.title="Permite las notificaciones desde la configuración del navegador."}
+  else{btn.textContent="Activar notificaciones";btn.title="Activa los avisos en este navegador para recibir tickets y respuestas."}
+ }catch(e){console.warn("No se pudo sincronizar la suscripción push:",e.message);btn.textContent="Reintentar notificaciones"}
 }
 async function notifySupportTicket(ticket,bodyText){
  const title="Nuevo ticket de soporte",body=bodyText||((ticket.requester_name||"Un cliente")+" · "+(ticket.subject||"Solicitud de soporte"));
