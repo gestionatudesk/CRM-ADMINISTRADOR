@@ -209,7 +209,7 @@ async function api(action,data={},auth=true){
  const payload={action,installation_id:"MASTER-CONSOLE",device_session_id:deviceSessionId,...data};
  const res=await fetch(GATEWAY,{method:"POST",headers,body:JSON.stringify(payload)});
  const result=await res.json().catch(()=>({error:"Respuesta inválida del servidor"}));
- if(!res.ok)throw new Error(result.error||"No se pudo completar la operación");
+ if(!res.ok){if(auth&&["device_session_revoked","device_session_required"].includes(result.error)){accessToken="";sessionStorage.removeItem("gtd_master_token");currentUser=null;showLogin();$("loginError").textContent="Esta sesión fue cerrada desde otro dispositivo. Inicia sesión nuevamente."}throw new Error(result.error||"No se pudo completar la operación")}
  return result;
 }
 function showApp(){ $("loginScreen").classList.add("hidden");$("appScreen").classList.remove("hidden"); }
@@ -523,7 +523,7 @@ function auditDetailsText(details){
 function browserDeviceInfo(){
  const ua=navigator.userAgent||"",platform=navigator.userAgentData?.platform||navigator.platform||"";
  const os=/Windows/i.test(ua)?"Windows":/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Mac/i.test(platform+" "+ua)?"macOS":/Linux/i.test(ua)?"Linux":"Desconocido";
- const browser=/Edg\\//i.test(ua)?"Edge":/Chrome\\//i.test(ua)?"Chrome":/Firefox\\//i.test(ua)?"Firefox":/Safari\\//i.test(ua)?"Safari":"Otro";
+ const browser=/Edg\//i.test(ua)?"Edge":/Chrome\//i.test(ua)?"Chrome":/Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Otro";
  const type=/iPad|Tablet/i.test(ua)?"Tablet":/Mobi|Android|iPhone/i.test(ua)?"Teléfono":"Computadora";
  return {device_name:type+" · "+os,device_type:type,browser,operating_system:os};
 }
@@ -581,7 +581,7 @@ $("loginForm").addEventListener("submit",async e=>{
  }catch(err){$("loginError").textContent=err.message}
  finally{$("loginBtn").disabled=false}
 });
-$("logoutBtn").onclick=async()=>{try{await api("master-device-revoke",{target_session_id:deviceSessionId})}catch(e){}accessToken="";sessionStorage.removeItem("gtd_master_token");currentUser=null;showLogin()};
+$("logoutBtn").onclick=async()=>{try{await api("master-device-logout")}catch(e){}accessToken="";sessionStorage.removeItem("gtd_master_token");currentUser=null;showLogin()};
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 
 $("paymentCategories").addEventListener("input",e=>{if(e.target.dataset.paymentField)updatePaymentField(e.target)});
