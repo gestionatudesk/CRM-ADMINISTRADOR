@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 887" role="img" aria-labelledby="title desc">
+<title id="title">GTD CRM Administrador</title><desc id="desc">Identidad corporativa con engranaje azul, figura administrativa, lista de tareas y letras GTD en negro y azul.</desc>
+<rect width="1536" height="887" fill="#fff"/>
+<g transform="translate(45 215)">
+<path d="M252 18h74l20 73 54 22 64-39 52 52-39 64 22 54 73 20v74l-73 20-22 54 39 64-52 52-64-39-54 22-20 73h-74l-20-73-54-22-64 39-52-52 39-64-22-54-73-20v-74l73-20 22-54-39-64 52-52 64 39 54-22z" fill="#0876d5" transform="translate(0 0) scale(.94)"/>
+<circle cx="289" cy="250" r="118" fill="#fff"/>
+<circle cx="289" cy="188" r="62" fill="#101722"/>
+<path d="M191 310q98-65 196 0l22 122q-120 43-240 0z" fill="#101722"/>
+<path d="M270 286l19 30 19-30-19-17z" fill="#0876d5"/>
+<path d="M281 314h16l-7 86h-3z" fill="#fff"/>
+<g transform="translate(395 265) rotate(3)">
+<rect x="0" y="0" width="154" height="212" rx="18" fill="#fff" stroke="#101722" stroke-width="13"/>
+<rect x="42" y="-18" width="70" height="34" rx="12" fill="#101722"/>
+<path d="m24 65 16 16 29-32m-45 79 16 16 29-32m-45 79 16 16 29-32" fill="none" stroke="#0876d5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91 68h42m-42 62h42m-42 62h42" stroke="#778391" stroke-width="12" stroke-linecap="round"/>
+</g>
+<path d="M30 478q150 91 322 42 136-39 215-153" fill="none" stroke="#0876d5" stroke-width="20" stroke-linecap="round"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="900">
+<text x="592" y="547" font-size="355" fill="#080808" letter-spacing="-24">G</text>
+<text x="900" y="547" font-size="355" fill="#0876d5" letter-spacing="-24">T</text>
+<text x="1164" y="547" font-size="355" fill="#080808" letter-spacing="-24">D</text>
+</g>
+<rect x="590" y="574" width="897" height="128" rx="48" fill="#101722"/>
+<rect x="590" y="574" width="298" height="128" rx="48" fill="#0876d5"/>
+<text x="739" y="664" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="88" font-weight="800" fill="#fff">CRM</text>
+<text x="1180" y="664" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="75" font-weight="700" fill="#fff">Administrador</text>
+</svg>
