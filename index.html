@@ -34,7 +34,7 @@ html[data-theme="dark"] .theme-toggle{background:#344054;color:#f2f4f7}
 .theme-fab svg{width:20px;height:20px}
 @media(max-width:560px){.theme-toggle{font-size:12px;padding:8px 9px}}
 
-.brand-logo{width:58px;height:58px;display:block;flex:0 0 auto;border-radius:13px}.login-brand,.app-brand{display:flex;align-items:center;gap:13px}.login-brand{justify-content:center;flex-wrap:wrap}.login-brand .brand-logo{width:150px;height:150px}.app-brand .brand-logo{width:52px;height:52px}@media(max-width:560px){.login-brand{gap:9px}.login-brand .brand-logo{width:132px;height:132px}.app-brand .brand-logo{width:42px;height:42px}}
+.brand-logo{width:58px;height:58px;display:block;flex:0 0 auto;border-radius:13px}.login-brand,.app-brand{display:flex;align-items:center;gap:13px}.login-brand{justify-content:center;flex-wrap:wrap}.login-brand .brand-logo{width:min(100%,460px);height:auto;max-height:220px;object-fit:contain}.app-brand .brand-logo{width:52px;height:52px}@media(max-width:560px){.login-brand{gap:9px}.login-brand .brand-logo{width:min(100%,400px);height:auto;max-height:190px}.app-brand .brand-logo{width:42px;height:42px}}
 
 /* Paleta oscura alineada con CRM-PRUEBAS */
 html[data-theme="dark"]{
@@ -76,7 +76,7 @@ html[data-theme="dark"] .field label,html[data-theme="dark"] label{color:#c5cede
 <body>
 <section id="loginScreen" class="login-wrap">
  <form id="loginForm" class="login">
-  <div class="login-brand"><img src="./icon.svg" alt="GTD CRM administrador" class="brand-logo"></div>
+  <div class="login-brand"><img src="https://d2jqrm6oza8nb6.cloudfront.net/datasets/0bec5311-6650-4c0b-8dc4-ebb3eed7a6dc.webp?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiZTFlNzBjYzg4ZjY3NmM5YiIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5ODQwOTI4OH0.D8U6MlEkN86QnOCi4TOHXoSJLL5U9-JAOqoBylaFGoc" alt="GTD CRM administrador" class="brand-logo"></div>
   <h1 style="font-size:24px;margin:24px 0 4px">Panel administrativo</h1>
   <p class="muted" style="margin:0 0 20px">Acceso exclusivo del usuario maestro.</p>
   <div class="field"><label for="username">Usuario</label><input id="username" autocomplete="username" required></div>
